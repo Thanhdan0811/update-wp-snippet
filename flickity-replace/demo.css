@@ -254,7 +254,7 @@ tr.total td {font-weight:700; background:#f8fafc;}
 .theme-amica .flickity-button:disabled {--flkt-color:var(--vii-color-gray-4); --flkt-opacity:1; border-color:rgba(118, 118, 118, .4);}
 .theme-amica .embla-button {--embla-btn-bg:transparent; --embla-btn-bg-hover:var(--vii-color-primary); --embla-btn-color:var(--vii-color-primary); --embla-btn-color-hover:#fff; --embla-btn-border:rgba(231, 89, 36, .6); --embla-btn-border-hover:var(--vii-color-primary);}
 .theme-amica .embla-prev-next-button {border-radius:50%;}
-.theme-amica .embla-prev-next-button:disabled {--embla-btn-color:var(--vii-color-gray-4); --embla-btn-opacity:1; --embla-btn-border:rgba(118, 118, 118, .4);}
+.theme-amica .embla-prev-next-button:is(:disabled, [aria-disabled="true"]) {--embla-btn-color:var(--vii-color-gray-4); --embla-btn-opacity:1; --embla-btn-border:rgba(118, 118, 118, .4);}
 .theme-amica .swiper-button {--swiper-btn-bg:transparent; --swiper-btn-bg-hover:var(--vii-color-primary); --swiper-btn-color:var(--vii-color-primary); --swiper-btn-color-hover:#fff; --swiper-btn-border:rgba(231, 89, 36, .6); --swiper-btn-border-hover:var(--vii-color-primary);}
 .theme-amica .swiper-prev-next-button {border-radius:50%;}
 .theme-amica .swiper-prev-next-button:disabled {--swiper-btn-color:var(--vii-color-gray-4); --swiper-btn-opacity:1; --swiper-btn-border:rgba(118, 118, 118, .4);}
@@ -466,3 +466,13 @@ tr.total td {font-weight:700; background:#f8fafc;}
 .mode {display:inline-block; padding:2px 9px; border:1px solid #cbd5e1; border-radius:99px; background:#fff; font-size:12px; font-weight:600; line-height:1.4; color:#475569; white-space:nowrap;}
 .mode--free {border-color:#fcd34d; background:#fffbeb; color:#92400e;}
 .mode-legend {margin-top:14px; font-size:14px; color:var(--vii-color-muted);}
+
+/* example 8: a11y inspector + test guide */
+.a11y-inspect {margin-top:24px; font-size:13px;}
+.a11y-inspect .table-wrap {margin:12px 0 0; background:#fff;}
+.a11y-inspect th {white-space:nowrap;}
+.a11y-inspect tr.is-warn td {background:#fef2f2;}
+.a11y-inspect tr.is-focus td {box-shadow:inset 0 2px 0 var(--emb), inset 0 -2px 0 var(--emb);}
+.a11y-guide {margin-top:40px;}
+.a11y-guide ol {padding-left:20px;}
+.a11y-guide li + li {margin-top:6px;}

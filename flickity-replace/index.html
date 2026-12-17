@@ -18,7 +18,7 @@
             <a href="index.html" aria-current="page">Flickity vs Embla</a>
             <a href="swiper.html">Flickity vs Swiper</a>
         </nav>
-        <span class="badge badge--flk">Flickity 3.0.0</span> <span class="badge badge--emb">Embla Carousel 8.6.0</span>
+        <span class="badge badge--flk">Flickity 3.0.0</span> <span class="badge badge--emb">Embla Carousel 9.0.0-rc04</span>
         <h1 style="margin-top:14px">Flickity vs Embla Carousel</h1>
         <p>Can Embla replace Flickity in the ViiVue themes? This page compares size, strengths and weaknesses, and how each Flickity customization (<code>flickity-extend.css</code>, <code>flickity-custom.js</code>, <code>flickity-responsive</code>, per-project vendor files) maps to Embla. Then it rebuilds 5 sliders from real projects twice: <b>Flickity on top, Embla below</b>, same markup, same component CSS.</p>
         <p>Try on each pair: mouse drag, touch swipe, touchpad two-finger swipe (or <kbd>Shift</kbd> + wheel), Tab through the links, resize the window across 1180 / 920 / 768 / 480 px.
@@ -48,16 +48,16 @@
         <div class="verdict verdict--top">
             <h3>Verdict</h3>
             <p>Embla can replace Flickity for all 5 sliders in the <a href="#examples">Examples</a> tab with the same component CSS and markup (only vendor class names and option names change). Every custom feature has an equivalent: native, an official plugin, or a few lines in <code>embla-custom.js</code>. Only Flickity's image <code>lazyLoad</code> option and the accessibility plugin have no drop-in yet.
-                Recommended for new projects first (MIT, smaller, no patches), then migrate old themes component by component since both libraries can live on one page. Compared with <a href="swiper.html">Swiper</a>: Embla is 2–2.5× lighter, Swiper ships more built in.</p>
+                Recommended for new projects first (MIT, a bit smaller, no patches), then migrate old themes component by component since both libraries can live on one page. Compared with <a href="swiper.html">Swiper</a>: Embla is about 2× lighter, Swiper ships more built in.</p>
         </div>
         <h2 style="margin-top:40px">Size</h2>
         <p class="lead">Measured on the files in this folder (gzip -9). Flickity row = what <code>vii-flickity-extend</code> enqueues in Pyrosystem / AmicaTravel (<code>vendors/flickity/flickity.php</code>, plus WP core <code>imagesloaded</code>, not counted). Embla loads only the plugins a component needs.</p>
 
         <div class="bars">
             <div class="bar"><span>Flickity stack (JS + CSS)</span><span class="bar__track"><span class="bar__fill bar__fill--flk" style="width:100%"></span></span><span class="bar__val">22.8 KB gz</span></div>
-            <div class="bar"><span>Embla, everything on this page</span><span class="bar__track"><span class="bar__fill bar__fill--emb" style="width:87%"></span></span><span class="bar__val">19.8 KB gz</span></div>
-            <div class="bar"><span>Embla, basic slider + arrows</span><span class="bar__track"><span class="bar__fill bar__fill--emb" style="width:73%"></span></span><span class="bar__val">16.7 KB gz</span></div>
-            <div class="bar"><span>Core only: Flickity pkgd vs Embla</span><span class="bar__track"><span class="bar__fill bar__fill--flk" style="width:50%"></span><span class="bar__fill bar__fill--emb" style="width:31%"></span></span><span class="bar__val">11.3 / 7.2 KB</span></div>
+            <div class="bar"><span>Embla + autoplay, fade, auto-height</span><span class="bar__track"><span class="bar__fill bar__fill--emb" style="width:100%"></span></span><span class="bar__val">22.8 KB gz</span></div>
+            <div class="bar"><span>Embla, basic slider + arrows</span><span class="bar__track"><span class="bar__fill bar__fill--emb" style="width:84%"></span></span><span class="bar__val">19.1 KB gz</span></div>
+            <div class="bar"><span>Core only: Flickity pkgd vs Embla</span><span class="bar__track"><span class="bar__fill bar__fill--flk" style="width:50%"></span><span class="bar__fill bar__fill--emb" style="width:34%"></span></span><span class="bar__val">11.3 / 7.8 KB</span></div>
         </div>
 
         <div class="cols">
@@ -79,22 +79,22 @@
                 <table>
                     <thead><tr><th>Embla file</th><th class="num">Raw</th><th class="num">Gzip</th></tr></thead>
                     <tbody>
-                    <tr><td><code>embla-carousel.umd.js</code> 8.6.0 <span class="badge badge--ok">always</span></td><td class="num">17.9 KB</td><td class="num">7.2 KB</td></tr>
-                    <tr><td><code>embla-custom.js</code> (new, comments included) <span class="badge badge--ok">always</span></td><td class="num">10.9 KB</td><td class="num">3.9 KB</td></tr>
-                    <tr><td><code>embla-extend.css</code> (new) <span class="badge badge--ok">always</span></td><td class="num">6.7 KB</td><td class="num">1.8 KB</td></tr>
-                    <tr><td><code>class-names</code> 8.6.0 <span class="badge badge--ok">always</span></td><td class="num">1.8 KB</td><td class="num">0.9 KB</td></tr>
-                    <tr><td><code>wheel-gestures</code> 8.1.0 (touchpad) <span class="badge badge--ok">always</span></td><td class="num">7.8 KB</td><td class="num">3.0 KB</td></tr>
-                    <tr><td><code>autoplay</code> 8.6.0</td><td class="num">2.5 KB</td><td class="num">1.1 KB</td></tr>
-                    <tr><td><code>fade</code> 8.6.0</td><td class="num">3.1 KB</td><td class="num">1.4 KB</td></tr>
-                    <tr><td><code>auto-height</code> 8.6.0</td><td class="num">0.9 KB</td><td class="num">0.5 KB</td></tr>
-                    <tr><td><code>auto-scroll</code> 8.6.0 (ticker, not used here)</td><td class="num">2.6 KB</td><td class="num">1.2 KB</td></tr>
-                    <tr><td><code>accessibility</code> 9.0.0-rc01 <span class="badge badge--no">not loaded</span></td><td class="num">5.5 KB</td><td class="num">2.1 KB</td></tr>
-                    <tr class="total"><td>Basic (always) / with autoplay + fade + auto-height</td><td class="num">45.1 / 51.5 KB</td><td class="num">16.7 / 19.8 KB</td></tr>
+                    <tr><td><code>embla-carousel.umd.js</code> 9.0.0-rc04 <span class="badge badge--ok">always</span></td><td class="num">19.4 KB</td><td class="num">7.8 KB</td></tr>
+                    <tr><td><code>embla-custom.js</code> (new, comments included) <span class="badge badge--ok">always</span></td><td class="num">14.2 KB</td><td class="num">5.1 KB</td></tr>
+                    <tr><td><code>embla-extend.css</code> (new) <span class="badge badge--ok">always</span></td><td class="num">7.1 KB</td><td class="num">1.9 KB</td></tr>
+                    <tr><td><code>class-names</code> 9.0.0-rc04 <span class="badge badge--ok">always</span></td><td class="num">1.9 KB</td><td class="num">0.9 KB</td></tr>
+                    <tr><td><code>wheel-gestures</code> 9.0.0-rc02 (touchpad) <span class="badge badge--ok">always</span></td><td class="num">8.2 KB</td><td class="num">3.3 KB</td></tr>
+                    <tr><td><code>autoplay</code> 9.0.0-rc04</td><td class="num">3.0 KB</td><td class="num">1.3 KB</td></tr>
+                    <tr><td><code>fade</code> 9.0.0-rc04</td><td class="num">3.6 KB</td><td class="num">1.7 KB</td></tr>
+                    <tr><td><code>auto-height</code> 9.0.0-rc04</td><td class="num">1.4 KB</td><td class="num">0.8 KB</td></tr>
+                    <tr><td><code>auto-scroll</code> 9.0.0-rc04 (ticker, not used here)</td><td class="num">2.9 KB</td><td class="num">1.4 KB</td></tr>
+                    <tr><td><code>accessibility</code> 9.0.0-rc04 (<code>accessibility</code> option, example 8)</td><td class="num">5.4 KB</td><td class="num">2.1 KB</td></tr>
+                    <tr class="total"><td>Basic (always) / with autoplay + fade + auto-height</td><td class="num">50.8 / 58.8 KB</td><td class="num">19.1 / 22.8 KB</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
-        <p class="warn">The size gain is real but small (about 3–6 KB gz) because Embla needs our own layer for arrows, dots, data-attribute init and a11y. The bigger wins are license, maintenance, layout (no absolute cells, no CLS) and dropping the prototype patches.</p>
+        <p class="warn">The size gain is small: about 4 KB gz for a basic slider, none with autoplay + fade + auto-height because Embla needs our own layer for arrows, dots, data-attribute init and a11y. The bigger wins are license, maintenance, layout (no absolute cells, no CLS) and dropping the prototype patches.</p>
     </div>
 </section>
 </div>
@@ -108,6 +108,7 @@
         <a href="#demo-image">5. Image</a>
         <a href="#demo-fade">6. Fade + dots</a>
         <a href="#demo-parallax">7. Parallax</a>
+        <a href="#demo-a11y">8. Accessibility</a>
     </nav>
     <p class="container mode-legend">Every example moves <span class="mode">1 item per slide</span>: one item per arrow click, autoplay step or drag (a long drag stops at the next item, it doesn't skip). <span class="mode mode--free">Free scroll</span> examples have no snapping: a drag glides with momentum and stops anywhere, the arrows still move one item.</p>
 <!-- ============================================================ 1. NEWS EVENT -->
@@ -171,7 +172,7 @@
             </ul></div>
             <div><span class="badge badge--emb">Embla</span><ul>
                 <li><code>{"align":"start","prevNextButtons":true,"breakpoints":{"(max-width: 920px)":{"prevNextButtons":false}}}</code> (no rebuild)</li>
-                <li>Tab through the cards: <code>watchFocus</code> scrolls to the focused one</li>
+                <li>Tab through the cards: the <code>focus</code> option scrolls to the focused one</li>
                 <li><code>.embla-simple-layout</code>, <code>.embla-button-blog-slider</code>, same component CSS</li>
             </ul></div>
         </div>
@@ -445,6 +446,97 @@
              data-embla='{"loop":true,"align":"center","prevNextButtons":true,"parallax":true}'></div>
     </div>
 </section>
+
+<!-- ============================================================ 8. ACCESSIBILITY -->
+<section class="section" id="demo-a11y">
+    <div class="container demo-head">
+        <h2>8. Accessibility: built in vs plugin <small style="font-weight:400;color:var(--vii-color-muted)">(extra: Embla only, same slider twice)</small></h2>
+        <p class="src">The experience slider from example 4 with dots, twice. Top: what <code>embla-custom.js</code> does by default. Bottom: <code>"accessibility":true</code>, the official Accessibility plugin 9.0.0-rc04. The table under each slider reads the live DOM: it changes as you click, drag or Tab.</p>
+        <div class="demo-notes">
+            <div><span class="badge badge--emb">Built in</span><ul>
+                <li><code>{"align":"start","pageDots":true}</code></li>
+                <li>Roles and labels on the element and the slides, nothing else changes after init</li>
+                <li>Every card stays reachable with Tab; Embla scrolls to the focused one</li>
+            </ul></div>
+            <div><span class="badge badge--emb">Plugin</span><ul>
+                <li><code>{"align":"start","pageDots":true,"accessibility":true}</code> + <code>embla-carousel-accessibility.umd.js</code></li>
+                <li>Slides outside the selected snap get <code>aria-hidden</code> and their links <code>tabindex="-1"</code>, also the ones still on screen</li>
+                <li>Live region says "Showing slide n of 6" after each move; arrows get <code>aria-disabled</code>, dots <code>aria-label</code> + <code>aria-current</code></li>
+            </ul></div>
+        </div>
+    </div>
+    <div class="lib lib--emb lib--gray theme-amica">
+        <div class="lib__label"><span class="badge badge--emb">Embla</span> <span class="mode">Built-in a11y</span></div>
+        <div class="container">
+            <div class="vii-experience-slider heading-align-left overflow-hidden embla-simple-layout" data-embla-wrapper>
+                <div class="embla-simple-layout__heading d-flex ai-end jc-space-between">
+                    <div class="wpb_text_column embla-simple-layout__heading-txt"><h2 style="margin:0">Signature experiences</h2></div>
+                    <div class="embla-button-relative">
+                        <button class="embla-button embla-prev-next-button previous z3" data-prev-arrow type="button" aria-label="Previous"><span class="visually-hidden">Previous</span></button>
+                        <button class="embla-button embla-prev-next-button next z3" data-next-arrow type="button" aria-label="Next"><span class="visually-hidden">Next</span></button>
+                    </div>
+                </div>
+                <div class="vii-experience-slider__items ps-relative overflow-hidden" aria-label="Experiences, built-in a11y"
+                     data-embla='{"align":"start","pageDots":true}'
+                     data-cards="experience"></div>
+            </div>
+            <div class="a11y-inspect" data-a11y-inspect></div>
+        </div>
+    </div>
+    <div class="lib lib--emb lib--gray theme-amica">
+        <div class="lib__label"><span class="badge badge--emb">Embla</span> <span class="mode">Accessibility plugin</span></div>
+        <div class="container">
+            <div class="vii-experience-slider heading-align-left overflow-hidden embla-simple-layout" data-embla-wrapper>
+                <div class="embla-simple-layout__heading d-flex ai-end jc-space-between">
+                    <div class="wpb_text_column embla-simple-layout__heading-txt"><h2 style="margin:0">Signature experiences</h2></div>
+                    <div class="embla-button-relative">
+                        <button class="embla-button embla-prev-next-button previous z3" data-prev-arrow type="button" aria-label="Previous"><span class="visually-hidden">Previous</span></button>
+                        <button class="embla-button embla-prev-next-button next z3" data-next-arrow type="button" aria-label="Next"><span class="visually-hidden">Next</span></button>
+                    </div>
+                </div>
+                <div class="vii-experience-slider__items ps-relative overflow-hidden" aria-label="Experiences, plugin"
+                     data-embla='{"align":"start","pageDots":true,"accessibility":true}'
+                     data-cards="experience"></div>
+            </div>
+            <div class="a11y-inspect" data-a11y-inspect></div>
+        </div>
+    </div>
+    <div class="container a11y-guide">
+        <h3>What differs (measured on this page, 1440px wide: 3 cards on screen, 6 cards, 4 snaps)</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Check</th><th>Built in (default)</th><th>Plugin (<code>"accessibility":true</code>)</th></tr></thead>
+                <tbody>
+                <tr><td>Where the <code>region</code> role and label go</td><td><code>[data-embla]</code> element: arrows and dots are inside the region</td><td><code>.embla__viewport</code> (Embla's root): arrows and dots are outside it</td></tr>
+                <tr><td>Slide label</td><td><code>1 of 6</code></td><td><code>Slide 1 of 6 (group 1 of 4)</code>; the trimmed last snap gives <code>Slides 4-6 of 6 (group 4 of 4)</code></td></tr>
+                <tr><td>Cards on screen but not selected (2 and 3 at start)</td><td>read and reachable</td><td><code>aria-hidden="true"</code> + link <code>tabindex="-1"</code>: red rows in the table</td></tr>
+                <tr><td>Tab order from the heading</td><td>next → card 1 → … → card 6 → dot 1 → … → dot 4 (prev is <code>disabled</code>, skipped)</td><td>prev → next → card 1 → dot 1 → … → dot 4 (only the selected snap's card)</td></tr>
+                <tr><td>Next arrow at the last snap, used with the keyboard</td><td><code>disabled</code>: <b>focus drops to <code>&lt;body&gt;</code></b>, the next Tab starts again from the top of the page</td><td><code>aria-disabled="true"</code>: focus stays on the button</td></tr>
+                <tr><td>Dots</td><td><code>Go to slide 2</code>, <code>aria-current="true"</code></td><td><code>Go to slide 2 of 6 (group 2 of 4)</code>, <code>aria-current="true"</code></td></tr>
+                <tr><td>Announcement after a move</td><td>none</td><td>live region (<code>aria-live="polite"</code>): <code>Showing slide 2 of 6 (group 2 of 4)</code>. Off by default when <code>autoplay</code> / <code>autoScroll</code> is set</td></tr>
+                <tr><td>← / → on a focused card</td><td>yes (<code>embla-custom.js</code>)</td><td>yes, same code: the plugin has no keyboard support</td></tr>
+                <tr><td>Breakpoint reInit</td><td>nothing to redo</td><td>the plugin is re-created; <code>embla-custom.js</code> hands it the arrows, dots and live region again</td></tr>
+                <tr><td>axe-core 4 (WCAG 2 A/AA + best practice) on each slider</td><td>no violations</td><td>no violations</td></tr>
+                <tr><td>Extra size</td><td>0</td><td>+2.1 KB gz</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 style="margin-top:32px">How to test</h3>
+        <p>Do each step on the top slider, then the bottom one, and compare with the table above. The inspector under each slider shows the attributes as they are right now: <span style="background:#fef2f2;padding:0 4px">red row</span> = card on screen but hidden from screen readers, framed row = card that has the keyboard focus.</p>
+        <ol>
+            <li><b>Mouse</b> (sanity check): drag, arrows and dots move both sliders the same way. Only the attributes differ.</li>
+            <li><b>Tab order</b>: click the "Signature experiences" heading, then press <kbd>Tab</kbd> until the focus leaves the slider. Count the stops: "Tab stops now" in the inspector gives the expected number. Built in reaches all 6 cards (Embla scrolls to cards 4–6 as they get focus); the plugin reaches only the card of the selected snap.</li>
+            <li><b>Arrow at the end</b>: <kbd>Tab</kbd> to the Next arrow and press <kbd>Enter</kbd> 4 times. Built in: after the last press the focus ring disappears and <kbd>Tab</kbd> starts again at the top of the page. Plugin: the ring stays on Next, which now reads <code>aria-disabled="true"</code>.</li>
+            <li><b>Arrow keys</b>: <kbd>Tab</kbd> to a card and press <kbd>→</kbd> / <kbd>←</kbd>. Both move one snap. With the plugin the card you left becomes <code>tabindex="-1"</code> but keeps the focus until you Tab away.</li>
+            <li><b>DevTools</b>: Elements panel → select a slide → Accessibility pane. Built in: every slide is a "group" named "n of 6". Plugin: the non-selected slides show "Ignored: aria-hidden". Toggle "Enable full-page accessibility tree" (button at the top of the pane) to see the whole carousel as a screen reader gets it.</li>
+            <li><b>Screen reader</b> (NVDA, free on Windows; VoiceOver on macOS with <kbd>Cmd</kbd>+<kbd>F5</kbd>): go to the slider with <kbd>D</kbd> (next landmark in NVDA) or <kbd>Tab</kbd>. You should hear the region ("Experiences, built-in a11y, carousel" / "Experiences, plugin, carousel") and the slide group before each card. Read on with <kbd>↓</kbd>: built in reads all 6 cards, the plugin only the selected one. Press Next: the plugin then says "Showing slide 2 of 6 (group 2 of 4)", built in says nothing.</li>
+            <li><b>Automated</b>: run axe DevTools or Lighthouse → Accessibility on this tab. Both sliders should pass; the plugin passes <code>aria-hidden-focus</code> because it also sets <code>tabindex="-1"</code> on the hidden links.</li>
+            <li><b>Console</b>: <code>document.querySelectorAll('#demo-a11y [data-embla]')[1].emblaApi.plugins().accessibility</code> is the plugin API (<code>setUpdateLiveRegion(false)</code> mutes the announcements); on the top slider it is <code>undefined</code>.</li>
+        </ol>
+        <p class="note">Which one: the plugin follows the WAI carousel pattern (one snap at a time for assistive tech, announcements, focus kept at the ends) and fits sliders that show one item, like the fade / hero slider. On multi-item sliders it hides cards that sighted users can see and click, so keep the built-in mode there. Enable it per component: <code>vii_embla_enqueue(['accessibility'])</code> + <code>'accessibility' =&gt; true</code> in the options.</p>
+    </div>
+</section>
 </div>
 
 <div class="tab-panel" id="pros-cons" role="tabpanel" aria-labelledby="tab-pros-cons" tabindex="-1" inert>
@@ -475,22 +567,24 @@
             <div class="box box--emb">
                 <h3><span class="badge badge--emb">Embla</span> Strengths</h3>
                 <ul>
-                    <li><b>MIT license</b>, actively maintained (8.6.0, v9 in RC), TypeScript, React / Vue / Svelte / Solid adapters for headless projects.</li>
-                    <li>Small, modular core (17.9 KB, 7.2 KB gz). Each component loads only the plugins it uses.</li>
+                    <li><b>MIT license</b>, actively maintained (this page runs 9.0.0-rc04; npm <code>latest</code> is still 8.6.0), TypeScript, React / Vue / Svelte / Solid adapters for headless projects.</li>
+                    <li>Small, modular core (19.4 KB, 7.8 KB gz). Each component loads only the plugins it uses.</li>
                     <li>Slides are flex items: equal heights, gaps, alignment in plain CSS; no layout shift, no DOM injection when the markup is written.</li>
-                    <li>Built in: <code>breakpoints</code> (options and plugins, no rebuild), ResizeObserver (fonts, images), MutationObserver (slides added/removed), <code>watchFocus</code>, <code>trimSnaps</code> (the contain fix), loop fallback, click blocked after drag, <code>dragstart</code> blocked.</li>
-                    <li>Rich API and events (<code>scrollProgress</code>, <code>slidesInView</code>, <code>scroll</code>): parallax, tween, lazyload without touching internals.</li>
+                    <li>Built in: <code>breakpoints</code> (options and plugins, no rebuild), ResizeObserver (fonts, images), MutationObserver (slides added/removed), <code>focus</code>, <code>trimSnaps</code> (the contain fix), loop fallback, click blocked after drag, <code>dragstart</code> blocked.</li>
+                    <li>Rich API and events (<code>scrollProgress</code>, <code>slidesinview</code>, <code>scroll</code>): parallax, tween, lazyload without touching internals.</li>
                     <li>Official plugins replace custom code: wheel gestures (touchpad), fade, auto height, autoplay, <b>auto scroll</b> (ticker, Flickity has none).</li>
                 </ul>
                 <h3 style="margin-top:18px"><span class="badge badge--emb">Embla</span> Weaknesses</h3>
                 <ul>
-                    <li>Headless: no arrows, dots, data-attribute init or counters. Covered by <code>embla-custom.js</code> (3.9 KB gz) + <code>embla-extend.css</code>, which we have to maintain.</li>
-                    <li><b>Accessibility plugin exists only as 9.0.0-rc01</b> and calls the v9 API (<code>selectedSnap()</code>, <code>snapList()</code>): it throws on 8.6. Roles, labels and arrow keys are done by hand in <code>embla-custom.js</code>.</li>
+                    <li>Headless: no arrows, dots, data-attribute init or counters. Covered by <code>embla-custom.js</code> (5.1 KB gz) + <code>embla-extend.css</code>, which we have to maintain.</li>
+                    <li><b>v9 is a release candidate</b> (9.0.0-rc04): the API can still change before 9.0.0. It renamed most of the v8 API (<code>goToNext()</code>, <code>selectedSnap()</code>, lowercase events), so v8 snippets from the web do not work as is.</li>
+                    <li>v9 Autoplay / AutoScroll do not start on their own and their default interaction stops them for good: <code>embla-custom.js</code> calls <code>play()</code> and drives pause on hover / drag.</li>
+                    <li>The Accessibility plugin (9.0.0-rc04) hides every slide outside the selected snap, also the ones on screen, and has no arrow keys. <code>embla-custom.js</code> keeps its own roles, labels and arrow keys as the default; the plugin is opt-in (<code>accessibility: true</code>, see example 8).</li>
                     <li>Needs <code>viewport &gt; container &gt; slides</code>. The custom layer wraps flat markup, but PHP should output the real structure.</li>
                     <li>Different feel: <code>duration</code> (20–60) instead of attraction / friction; free scroll and snap feel must be re-tuned. Measured here: the same 300px mouse fling moves the news slider 300px on Flickity and ~630px on Embla (<code>dragFree</code> keeps more momentum).</li>
                     <li>Autoplay without loop rewinds to the first slide at the end; Flickity stops (<code>stopOnLastSnap</code> gives Flickity's behavior).</li>
-                    <li>Wheel gestures is a third-party plugin (8.1.0) that fakes mouse events.</li>
-                    <li>The given unpkg plugin URLs are unpinned: they will jump to v9 and break against core 8.6. Pin versions (files are saved locally here).</li>
+                    <li>Wheel gestures is a third-party plugin with its own versions (9.0.0-rc02, needs core ~9.0.0-rc03 or later) that fakes mouse events.</li>
+                    <li>Unpinned unpkg URLs resolve to 8.6.0 (accessibility to 9.0.0-rc01) and break against core v9. Pin versions (files are saved locally here).</li>
                     <li>Migration cost: rename options in PHP, <code>flickity-*</code> classes in CSS, port each project's extend CSS.</li>
                 </ul>
             </div>
@@ -516,7 +610,7 @@
                 <tr><td>no option: a long drag can pass several cells (this page patches it on the Flickity side, see <code>demo.js</code>)</td><td><code>dragOneSlide</code> (default <code>true</code>, off with <code>dragFree</code>): one item per drag, like the arrows</td><td><span class="badge badge--custom">Custom</span></td></tr>
                 <tr><td><code>groupCells</code></td><td><code>slidesToScroll</code> (number or <code>'auto'</code>)</td><td><span class="badge badge--ok">Native</span></td></tr>
                 <tr><td><code>selectedAttraction</code> / <code>friction</code></td><td><code>duration</code> (default 25, image slider uses 45)</td><td><span class="badge badge--ok">Native</span> feel differs</td></tr>
-                <tr><td><code>rightToLeft</code>, <code>initialIndex</code>, <code>draggable</code></td><td><code>direction: 'rtl'</code>, <code>startIndex</code>, <code>watchDrag</code></td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>rightToLeft</code>, <code>initialIndex</code>, <code>draggable</code></td><td><code>direction: 'rtl'</code>, <code>startSnap</code>, <code>draggable</code></td><td><span class="badge badge--ok">Native</span></td></tr>
                 <tr><td><code>autoPlay</code> + <code>pauseAutoPlayOnHover</code></td><td><code>autoplay: ms</code> + <code>pauseOnHover</code> → Autoplay plugin</td><td><span class="badge badge--plugin">Plugin</span> <span class="badge badge--custom">Custom</span></td></tr>
                 <tr><td><code>flickity-fade.js</code> + <code>!important</code> opacity CSS</td><td><code>fade: true</code> → Fade plugin</td><td><span class="badge badge--plugin">Plugin</span></td></tr>
                 <tr><td><code>adaptiveHeight</code> + viewport height transition</td><td><code>autoHeight: true</code> → AutoHeight plugin</td><td><span class="badge badge--plugin">Plugin</span> <span class="badge badge--css">CSS</span></td></tr>
@@ -525,21 +619,21 @@
                 <tr><td><code>data-flickity-responsive='{...}'</code> auto init</td><td><code>data-embla='{...}'</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
                 <tr><td><code>[data-prev-arrow]</code> / <code>[data-next-arrow]</code> in <code>[data-flickity-wrapper]</code>, disabled at ends</td><td>same attributes in <code>[data-embla-wrapper]</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
                 <tr><td><code>[data-indicator-current]</code> / <code>[data-indicator-total]</code>, <code>indicatorZeroPad</code></td><td>same</td><td><span class="badge badge--custom">Custom</span></td></tr>
-                <tr><td><code>responsiveNavigation</code> → <code>.is-cannot-slide</code>, nav hidden, drag off</td><td>same class, nav hidden, <code>watchDrag</code> off</td><td><span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>responsiveNavigation</code> → <code>.is-cannot-slide</code>, nav hidden, drag off</td><td>same class, nav hidden, drag cancelled in <code>pointerdown</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
                 <tr><td><code>forceMove</code> + "Contain drag fix" (flickity-custom)</td><td>not needed: <code>trimSnaps</code> leaves no duplicate snaps</td><td><span class="badge badge--ok">Native</span></td></tr>
                 <tr><td>"Touchpad drag" v1 (Amica) / v2 with Lenis lerp (Pyro), ~150 lines of patches</td><td>WheelGestures plugin + <code>lenisStopPropagation</code> flag</td><td><span class="badge badge--plugin">Plugin</span> <span class="badge badge--custom">Custom</span></td></tr>
                 <tr><td>"Icon font arrows" (<code>PrevNextButton.createSVG</code> override)</td><td>buttons render <code>&lt;i class="icon-arrow-*"&gt;</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
-                <tr><td>"Font swap fix" (<code>fonts.ready → resize()</code>)</td><td>ResizeObserver (<code>watchResize</code>)</td><td><span class="badge badge--ok">Native</span></td></tr>
-                <tr><td><code>reloadCells()</code> after DOM changes</td><td>MutationObserver (<code>watchSlides</code>)</td><td><span class="badge badge--ok">Native</span></td></tr>
-                <tr><td>"Focusable cells" / <code>ariaHiddenFocus</code></td><td><code>watchFocus</code>; no <code>aria-hidden</code> is ever set</td><td><span class="badge badge--ok">Native</span></td></tr>
-                <tr><td><code>accessibility</code> (arrow keys), cell roles</td><td>arrow keys, <code>role</code> / <code>aria-roledescription</code> / labels</td><td><span class="badge badge--custom">Custom</span> (plugin is v9 only)</td></tr>
+                <tr><td>"Font swap fix" (<code>fonts.ready → resize()</code>)</td><td>ResizeObserver (<code>resize</code> option)</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>reloadCells()</code> after DOM changes</td><td>MutationObserver (<code>slideChanges</code> option)</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td>"Focusable cells" / <code>ariaHiddenFocus</code></td><td><code>focus</code> option; no <code>aria-hidden</code> is ever set</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>accessibility</code> (arrow keys), cell roles</td><td>arrow keys, <code>role</code> / <code>aria-roledescription</code> / labels</td><td><span class="badge badge--custom">Custom</span> or <span class="badge badge--plugin">Plugin</span> (<code>accessibility: true</code>, <a href="#demo-a11y">example 8</a>)</td></tr>
                 <tr><td>"Parallax Media slider" (<code>data-parallax-slider</code>)</td><td><code>parallax: true</code>, same <code>--slider-scale</code> and <code>[data-parallax-slider-item]</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
                 <tr><td><code>bg-lazyload.js</code> (SuccessSoftware)</td><td><code>bgLazyLoad: true|n</code> + <code>data-embla-bg-lazyload</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
-                <tr><td><code>lazyLoad</code> (img <code>data-flickity-lazyload</code>)</td><td>not ported (none of the 5 sliders use it); <code>slidesInView</code> event makes it ~10 lines</td><td><span class="badge badge--no">Gap</span></td></tr>
+                <tr><td><code>lazyLoad</code> (img <code>data-flickity-lazyload</code>)</td><td>not ported (none of the 5 sliders use it); <code>slidesinview</code> event makes it ~10 lines</td><td><span class="badge badge--no">Gap</span></td></tr>
                 <tr><td><code>.avoid-cls-slider</code> + per-component <code>min-height</code></td><td>not needed: flat slides already sit in a flex row before init</td><td><span class="badge badge--css">CSS</span></td></tr>
                 <tr><td><code>EV.keepSameHeight</code> + <code>reloadCells</code> on resize (news-event)</td><td>not needed: flex stretch</td><td><span class="badge badge--css">CSS</span></td></tr>
                 <tr><td><code>preventClickAfterDrag()</code> (news-event)</td><td>Embla blocks the click after a drag</td><td><span class="badge badge--ok">Native</span></td></tr>
-                <tr><td><code>Flickity.data(el)</code>, events <code>change</code> / <code>settle</code> / <code>scroll</code> / <code>dragStart</code></td><td><code>el.emblaApi</code>, <code>select</code> / <code>settle</code> / <code>scroll</code> / <code>pointerDown</code> / <code>reInit</code></td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>Flickity.data(el)</code>, events <code>change</code> / <code>settle</code> / <code>scroll</code> / <code>dragStart</code></td><td><code>el.emblaApi</code>, <code>select</code> / <code>settle</code> / <code>scroll</code> / <code>pointerdown</code> / <code>reinit</code></td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
                 </tbody>
             </table>
         </div>
@@ -597,17 +691,17 @@
                 <tr><td><code>flickity.php</code></td><td><code>embla.php</code></td><td>registers the handles, adds <code>vii_embla_enqueue()</code></td></tr>
                 <tr><td><code>helpers.php</code></td><td><code>helpers.php</code></td><td>same helpers renamed + <code>vii_embla_attr()</code>, <code>vii_embla_open()</code> / <code>vii_embla_close()</code></td></tr>
                 <tr><td><code>css/flickity.min.css</code> + <code>css/flickity-extend.css</code></td><td><code>css/embla-extend.css</code></td><td>one file; each project then sets its button variables (step 4)</td></tr>
-                <tr><td><code>js/flickity.pkgd.min.js</code></td><td><code>js/embla-carousel.umd.js</code></td><td>core 8.6.0</td></tr>
+                <tr><td><code>js/flickity.pkgd.min.js</code></td><td><code>js/embla-carousel.umd.js</code></td><td>core 9.0.0-rc04</td></tr>
                 <tr><td><code>js/flickity-responsive.min.js</code> + <code>js/flickity-custom.js</code></td><td><code>js/embla-custom.js</code></td><td>+ <code>embla-carousel-class-names</code> and <code>embla-carousel-wheel-gestures</code> (touchpad)</td></tr>
                 <tr><td><code>js/flickity-fade.js</code></td><td><code>js/embla-carousel-fade.umd.js</code></td><td>only where <code>fade</code> is used (Flickity loads it everywhere)</td></tr>
                 <tr><td><code>js/bg-lazyload.js</code> (SuccessSoftware)</td><td>in <code>embla-custom.js</code></td><td><code>bgLazyLoad</code> option, attribute <code>data-embla-bg-lazyload</code></td></tr>
                 <tr><td>WP <code>imagesloaded</code> dependency</td><td>–</td><td>not needed: Embla re-measures with ResizeObserver</td></tr>
                 <tr><td>–</td><td><code>js/embla-carousel-autoplay.umd.js</code>, <code>-auto-height</code>, <code>-auto-scroll</code></td><td>optional plugins, enqueued per component</td></tr>
-                <tr><td>–</td><td><code>js/embla-carousel-accessibility.umd.js</code></td><td>9.0.0-rc01, <b>do not load</b> with core 8.6 (a11y is in <code>embla-custom.js</code>)</td></tr>
+                <tr><td>–</td><td><code>js/embla-carousel-accessibility.umd.js</code></td><td>optional, for <code>accessibility: true</code> (see <a href="#demo-a11y">example 8</a>); without it <code>embla-custom.js</code> keeps its built-in roles and labels</td></tr>
                 </tbody>
             </table>
         </div>
-        <p class="note">Updating Embla later: always download with a version in the URL, e.g. <code>https://unpkg.com/embla-carousel-autoplay@8.6.0/embla-carousel-autoplay.umd.js</code>. The core and every plugin must share the same major version.</p>
+        <p class="note">Updating Embla later: always download with a version in the URL, e.g. <code>https://unpkg.com/embla-carousel-autoplay@9.0.0-rc04/embla-carousel-autoplay.umd.js</code>: without it unpkg serves 8.6.0. The core and every official plugin share one version. Wheel gestures has its own: <code>https://unpkg.com/embla-carousel-wheel-gestures@9.0.0-rc02/dist/embla-carousel-wheel-gestures.umd.js</code> (note <code>/dist/</code>).</p>
 
         <!-- 2 -->
         <h3 class="step" id="step-enqueue"><span>2</span> Register &amp; enqueue</h3>
@@ -641,6 +735,7 @@
             <tr><td><code>autoScroll</code></td><td><code>'auto-scroll'</code></td></tr>
             <tr><td><code>fade</code></td><td><code>'fade'</code></td></tr>
             <tr><td><code>autoHeight</code></td><td><code>'auto-height'</code></td></tr>
+            <tr><td><code>accessibility</code></td><td><code>'accessibility'</code></td></tr>
             </tbody>
         </table>
         <p class="note">A plugin that is not enqueued is skipped silently: <code>"autoplay": 3000</code> without <code>'autoplay'</code> just doesn't play. To load a plugin only when the setting is on, call <code>vii_embla_enqueue(['autoplay'])</code> inside the shortcode function: footer scripts enqueued during rendering are still printed.</p>
@@ -736,7 +831,7 @@ $html .= vii_embla_close();</code></pre>
                 <tr><td><code>prevNextButtons</code>, <code>pageDots</code>, <code>indicatorZeroPad</code>, <code>bgLazyLoad</code></td><td>same</td><td></td></tr>
                 <tr><td><code>responsive: [{breakpoint: 920, settings}]</code></td><td><code>breakpoints: {"(max-width: 920px)": settings}</code></td><td>larger first, the last match wins</td></tr>
                 <tr><td><code>ariaHiddenFocus</code>, <code>forceMove</code>, <code>touchpadDrag</code>, <code>responsiveNavigation</code></td><td>remove</td><td>native or always on (<code>wheel: false</code> turns the touchpad off)</td></tr>
-                <tr><td><code>rightToLeft</code>, <code>initialIndex</code>, <code>draggable</code></td><td><code>direction: 'rtl'</code>, <code>startIndex</code>, <code>watchDrag</code></td><td></td></tr>
+                <tr><td><code>rightToLeft</code>, <code>initialIndex</code>, <code>draggable</code></td><td><code>direction: 'rtl'</code>, <code>startSnap</code>, <code>draggable</code></td><td></td></tr>
                 </tbody>
             </table>
         </div>
@@ -795,7 +890,7 @@ $html .= vii_embla_close();</code></pre>
                     <tr><td><code>.flickity-button-visible-hover</code></td><td><code>.embla-button-visible-hover</code></td></tr>
                     <tr><td><code>.flickity-page-dots</code>, <code>.flickity-page-dot</code></td><td><code>.embla-dots</code>, <code>.embla-dot</code></td></tr>
                     <tr><td><code>.flickity-simple-layout</code>, <code>__heading</code></td><td><code>.embla-simple-layout</code>, <code>__heading</code></td></tr>
-                    <tr><td><code>.is-pointer-down</code></td><td><code>.is-dragging</code> (on the viewport)</td></tr>
+                    <tr><td><code>.is-pointer-down</code></td><td>same (on the viewport)</td></tr>
                     <tr><td><code>.is-cannot-slide</code>, <code>.is-fade</code></td><td>same</td></tr>
                     <tr><td><code>.flickity-full-slider</code>, <code>.flickity-button-blog-slider</code>, <code>.flickity-white-dots</code></td><td>project CSS: rename to <code>.embla-*</code> (see <code>demo.css</code>)</td></tr>
                     </tbody>
@@ -834,11 +929,11 @@ $html .= vii_embla_close();</code></pre>
                 <tbody>
                 <tr><td><code>new FlickityResponsive(el, options)</code></td><td><code>EmblaResponsive(el, options)</code> (returns the Embla API)</td></tr>
                 <tr><td><code>Flickity.data(el)</code></td><td><code>el.emblaApi</code></td></tr>
-                <tr><td><code>flkty.next()</code> / <code>previous()</code> / <code>select(i)</code></td><td><code>embla.scrollNext()</code> / <code>scrollPrev()</code> / <code>scrollTo(i)</code></td></tr>
-                <tr><td><code>flkty.selectedIndex</code>, <code>flkty.slides.length</code></td><td><code>embla.selectedScrollSnap()</code>, <code>embla.scrollSnapList().length</code></td></tr>
+                <tr><td><code>flkty.next()</code> / <code>previous()</code> / <code>select(i)</code></td><td><code>embla.goToNext()</code> / <code>goToPrev()</code> / <code>goTo(i)</code></td></tr>
+                <tr><td><code>flkty.selectedIndex</code>, <code>flkty.slides.length</code></td><td><code>embla.selectedSnap()</code>, <code>embla.snapList().length</code></td></tr>
                 <tr><td><code>flkty.cells.map(c =&gt; c.element)</code></td><td><code>embla.slideNodes()</code></td></tr>
                 <tr><td><code>flkty.on('change' | 'select' | 'settle' | 'scroll')</code></td><td><code>embla.on('select' | 'select' | 'settle' | 'scroll')</code></td></tr>
-                <tr><td><code>flkty.on('dragStart' | 'dragEnd')</code></td><td><code>embla.on('pointerDown' | 'pointerUp')</code></td></tr>
+                <tr><td><code>flkty.on('dragStart' | 'dragEnd')</code></td><td><code>embla.on('pointerdown' | 'pointerup')</code></td></tr>
                 <tr><td><code>flkty.resize()</code>, <code>flkty.reloadCells()</code></td><td>usually nothing (ResizeObserver, MutationObserver); <code>embla.reInit()</code> to force</td></tr>
                 <tr><td><code>flkty.destroy()</code></td><td><code>embla.destroy()</code></td></tr>
                 <tr><td>Slider in a tab / accordion / popup: <code>resize()</code> when it opens</td><td>nothing: it re-measures when it becomes visible</td></tr>
@@ -915,6 +1010,7 @@ slider.resize();</code></pre>
 <script src="embla-carousel/js/embla-carousel-autoplay.umd.js"></script>
 <script src="embla-carousel/js/embla-carousel-fade.umd.js"></script>
 <script src="embla-carousel/js/embla-carousel-auto-height.umd.js"></script>
+<script src="embla-carousel/js/embla-carousel-accessibility.umd.js"></script>
 <script src="embla-carousel/js/embla-custom.js"></script>
 <!-- embla-custom.js inits on DOMContentLoaded: this listener is added after its own, so it runs after the init -->
 <script>document.addEventListener('DOMContentLoaded', () => performance.mark('emb-end'));</script>

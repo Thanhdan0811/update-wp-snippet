@@ -250,6 +250,62 @@
 			window.addEventListener('resize', () => setTimeout(keepSameHeight, 100));
 		}
 
+		// a11y inspector (example 8): reads the ARIA state of the slider above from the DOM, so both setups show what they really do
+		document.querySelectorAll('[data-a11y-inspect]').forEach(box => {
+			const el = box.parentElement.querySelector('[data-embla]');
+			const embla = el?.emblaApi;
+			if(!embla) return;
+			const wrap = el.closest('[data-embla-wrapper]');
+			const val = (node, name) => !node ? '–' : node.hasAttribute(name) ? `<code>${node.getAttribute(name) || '""'}</code>` : '–';
+			const tabbable = node => node.tabIndex >= 0 && !node.disabled && node.offsetParent !== null;
+
+			const render = () => {
+				const inView = embla.slidesInView();
+				const root = [el, embla.rootNode()].find(node => node.hasAttribute('role'));
+				const [prev, next] = [wrap.querySelector('[data-prev-arrow]'), wrap.querySelector('[data-next-arrow]')];
+				const dots = [...el.querySelectorAll('.embla-dot')];
+				const dot = dots.find(d => d.hasAttribute('aria-current'));
+				const live = el.querySelector('.embla-live');
+				const links = embla.slideNodes().map(slide => slide.querySelector('a'));
+				const buttons = [prev, next, ...dots].filter(tabbable);
+				const arrow = b => `aria-label ${val(b, 'aria-label')} · disabled ${b.disabled ? '<code>true</code>' : '–'} · aria-disabled ${val(b, 'aria-disabled')}`;
+				const rows = embla.slideNodes().map((slide, i) => {
+					const shown = inView.includes(i);
+					const hidden = slide.getAttribute('aria-hidden') === 'true';
+					const cls = [shown && hidden && 'is-warn', links[i] === document.activeElement && 'is-focus'].filter(Boolean).join(' ');
+					return `<tr class="${cls}"><td>${i + 1}</td><td>${shown ? 'yes' : 'no'}</td><td>${val(slide, 'role')} ${val(slide, 'aria-roledescription')}</td>
+						<td>${val(slide, 'aria-label')}</td><td>${val(slide, 'aria-hidden')}</td><td>${val(links[i], 'tabindex')}</td></tr>`;
+				}).join('');
+
+				box.innerHTML = `<div class="table-wrap"><table>
+					<tbody>
+					<tr><th>Carousel</th><td>on the ${root === el ? '<b>element</b> (<code>[data-embla]</code>)' : '<b>viewport</b> (<code>.embla__viewport</code>)'}: role ${val(root, 'role')} · aria-roledescription ${val(root, 'aria-roledescription')} · aria-label ${val(root, 'aria-label')}</td></tr>
+					<tr><th>Prev arrow</th><td>${arrow(prev)}</td></tr>
+					<tr><th>Next arrow</th><td>${arrow(next)}</td></tr>
+					<tr><th>Selected dot</th><td>aria-label ${val(dot, 'aria-label')} · aria-current ${val(dot, 'aria-current')} (${dots.length} dots)</td></tr>
+					<tr><th>Live region</th><td>${live ? `aria-live ${val(live, 'aria-live')} · says <b>${live.textContent || '(nothing yet)'}</b>` : 'none'}</td></tr>
+					<tr><th>Tab stops now</th><td><b>${links.filter(tabbable).length}</b> of ${links.length} cards + ${buttons.length} buttons</td></tr>
+					</tbody></table></div>
+					<div class="table-wrap"><table>
+					<thead><tr><th>Slide</th><th>On screen</th><th>role · roledescription</th><th>aria-label</th><th>aria-hidden</th><th>link tabindex</th></tr></thead>
+					<tbody>${rows}</tbody></table></div>`;
+			};
+
+			let frame = 0;
+			const schedule = () => frame ||= requestAnimationFrame(() => {
+				frame = 0;
+				render();
+			});
+			new MutationObserver(schedule).observe(wrap, {
+				subtree: true, childList: true, characterData: true, attributes: true,
+				attributeFilter: ['role', 'aria-label', 'aria-roledescription', 'aria-hidden', 'tabindex', 'disabled', 'aria-disabled', 'aria-current', 'aria-live'],
+			});
+			embla.on('slidesinview', schedule);
+			document.addEventListener('focusin', schedule);
+			document.addEventListener('focusout', schedule);
+			render();
+		});
+
 		// script parse + auto-init time, marks are around each library's <script> tags
 		['flk', 'emb', 'swp'].forEach(lib => {
 			if(!performance.getEntriesByName(lib + '-end').length) return; // library not on this page

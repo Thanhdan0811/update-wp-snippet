@@ -104,7 +104,7 @@ Ví dụ: `lenis-test.html?v=mac&lib=old`. Nên test trên Mac bằng Safari và
 
 | File / thư mục | Vai trò |
 |---|---|
-| `flickity-replace/index.html` | Flickity vs Embla 8.6.0 (nhẹ nhất, ~16.7–19.8 KB gz kèm lớp custom) |
+| `flickity-replace/index.html` | Flickity vs Embla 9.0.0-rc04 (nhẹ nhất, ~19.1–22.8 KB gz kèm lớp custom) |
 | `flickity-replace/swiper.html` | Flickity vs Swiper 14.5.0 (đầy đủ tính năng, ~36.1–51.3 KB gz) |
 | `flickity-replace/demo.js`, `demo.css` | Helper chung cho 2 trang demo (dựng card, tính `--vw`, mouse follower...) |
 | `flickity-replace/old-flickity/` | Flickity hiện tại + file custom của theme (đối chiếu) |

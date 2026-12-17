@@ -7,11 +7,14 @@
 .embla__container {display:flex; touch-action:pan-y pinch-zoom;}
 .embla__container > * {flex:0 0 auto; min-width:0;}
 .embla__viewport.is-draggable {cursor:grab;}
-.embla__viewport.is-dragging {cursor:grabbing;}
+.embla__viewport.is-pointer-down {cursor:grabbing;}
 
 /* before init the flat slides already sit in a row: no layout shift, so no .avoid-cls-slider hack */
 [data-embla]:not(:has(> .embla__viewport)) {display:flex; overflow:hidden;}
 [data-embla]:not(:has(> .embla__viewport)) > * {flex:0 0 auto; min-width:0;}
+
+/* live region of the Accessibility plugin (accessibility option): read by screen readers, never shown */
+.embla-live {position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0, 0, 0, 0); white-space:nowrap;}
 
 
 /****************************
@@ -66,8 +69,8 @@
 .embla-prev-next-button.next:not(:has(i)):before {content:var(--embla-icon-next, "\2192"); left:.1em;}
 
 .embla-prev-next-button:hover {background:var(--embla-btn-bg-hover); color:var(--embla-btn-color-hover); border-color:var(--embla-btn-border-hover);}
-.embla-prev-next-button:disabled {--embla-btn-opacity:.5; cursor:default;}
-.embla-prev-next-button:disabled:hover {background:var(--embla-btn-bg); color:var(--embla-btn-color); border-color:var(--embla-btn-border);}
+.embla-prev-next-button:is(:disabled, [aria-disabled="true"]) {--embla-btn-opacity:.5; cursor:default;}
+.embla-prev-next-button:is(:disabled, [aria-disabled="true"]):hover {background:var(--embla-btn-bg); color:var(--embla-btn-color); border-color:var(--embla-btn-border);}
 
 @media only screen and (max-width:1280px) {
     .embla-button {--embla-btn-size:40px; --embla-btn-position:10px;}
@@ -100,7 +103,9 @@
 /****************************
  * Auto height transition
 ****************************/
-.is-auto-height .embla__container {align-items:flex-start; transition:height .3s ease;}
+/* v9 AutoHeight sets the height on the viewport (v8 did it on the container) */
+.is-auto-height .embla__container {align-items:flex-start;}
+.is-auto-height .embla__viewport {transition:height .3s ease;}
 
 
 /****************************
