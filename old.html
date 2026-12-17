@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-lib="old">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>[OLD] ScrollSnooper stress test</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <!-- harness must load before the lib: it times the lib's rAF callbacks -->
+    <script src="js/bench.js"></script>
+    <script src="old-lib/scroll-snooper.min.js"></script>
+</head>
+<body class="lib-old">
+<header class="lib-ribbon">
+    <span>OLD LIB · Scroll Snooper v2.1.0 · <code>old-lib/scroll-snooper.min.js</code></span>
+    <nav class="lib-ribbon__nav">
+        <a href="index.html">Home</a>
+        <a href="old.html" class="keep-query" data-lib="old">Old page</a>
+        <a href="new.html" class="keep-query" data-lib="new">New page</a>
+        <button type="button" class="to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Back to top">↑ Top</button>
+    </nav>
+</header>
+
+<header class="hero">
+    <p class="hero__tag">You are on the <b>OLD</b> library page</p>
+    <h1>Scroll trigger hardcore test</h1>
+    <p>Same page, same content, same callbacks — only the library differs. Run the benchmark here, then on the other page, and compare.</p>
+    <nav class="hero__links"><a href="index.html">Home</a><a href="old.html">Old page</a><a href="new.html">New page</a></nav>
+</header>
+
+<nav id="chapter-nav" class="chapter-nav"></nav>
+<div class="focus">most visible card: <b id="focus-card">—</b></div>
+
+<main id="app"></main>
+
+<aside class="hud">
+    <div class="hud__head">
+        <strong class="hud__lib">OLD</strong>
+        <button id="hud-run">Run benchmark (<span id="hud-duration"></span>s)</button>
+        <button id="hud-clear" class="ghost">Clear results</button>
+        <button id="hud-toggle" class="ghost" title="Collapse">▾</button>
+    </div>
+    <div id="hud-status" class="hud__status">Idle</div>
+    <div id="hud-live" class="hud__live"></div>
+    <div id="hud-results" class="hud__results"></div>
+</aside>
+
+<script src="js/page.js"></script>
+</body>
+</html>

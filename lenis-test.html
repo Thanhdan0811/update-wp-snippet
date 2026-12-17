@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lenis test — macOS / Safari / iPhone + scroll libs</title>
+<style>
+    :root{--bg:#0f1115; --fg:#e8e8ea; --mute:#9aa0aa; --card:#1a1d24; --line:#2a2f3a; --ok:#3ecf8e; --warn:#f5a524; --bad:#f25f5c; --accent:#6aa9ff}
+    *{box-sizing:border-box}
+    body{margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, sans-serif}
+    /* scrollbars: thin, rounded, dark. Standard props (Chrome 121+, Firefox) + ::-webkit-* (Safari, older Chrome).
+       The thumb's transparent border + padding-box clip insets it, so it works on any background. */
+    html, .panel, .hud{scrollbar-width:thin; scrollbar-color:#3a4252 transparent}
+    ::-webkit-scrollbar{width:12px; height:12px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:#3a4252; border:3px solid transparent; border-radius:99px; background-clip:padding-box}
+    ::-webkit-scrollbar-thumb:hover{background-color:#59647a}
+    ::-webkit-scrollbar-thumb:active{background-color:var(--accent)}
+    ::-webkit-scrollbar-corner{background:transparent}
+    .builds{scrollbar-width:none} .builds::-webkit-scrollbar{display:none}
+    a{color:var(--accent)}
+    code{background:#232733; padding:1px 5px; border-radius:4px; font-size:.9em}
+    .wrap{padding:32px 24px; margin-right:352px}
+    .panel-closed .wrap{margin-right:0}
+    h1{margin:0 0 8px; font-size:26px}
+    h2{margin:28px 0 8px; font-size:19px}
+    details{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:12px 0}
+    summary{cursor:pointer; font-weight:600}
+    li{margin:4px 0}
+    .tag{display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600}
+    .tag.bad{background:#f25f5c33; color:var(--bad)} .tag.warn{background:#f5a52433; color:var(--warn)} .tag.ok{background:#3ecf8e33; color:var(--ok)}
+
+    /* top bar: build switch (keeps the other URL params); bottom border = current build's color */
+    .topbar{position:sticky; top:0; z-index:20; min-height:64px; display:flex; align-items:center; gap:16px; padding:8px 16px; background:#151821f5; border-bottom:3px solid var(--cur, var(--line)); box-shadow:0 4px 20px #0006}
+    .topbar__home{color:var(--mute); text-decoration:none; font-size:13px; white-space:nowrap}
+    .topbar__home:hover{color:var(--fg)}
+    .topbar__now{margin-right:auto; line-height:1.25; white-space:nowrap}
+    .topbar__now small{display:block; color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.06em}
+    .topbar__now b{color:var(--cur, var(--fg)); font-size:16px}
+    .topbar__sync{flex:none; padding:6px 12px; border-radius:99px; border:1px solid var(--line); background:#0f1115; color:var(--fg); font:600 12px/1.3 system-ui, sans-serif; cursor:pointer; white-space:nowrap}
+    .topbar__sync i{display:inline-block; width:14px; height:0; margin-right:6px; vertical-align:middle; border-top:2px dashed var(--accent); box-shadow:0 3px 0 var(--bad)}
+    .topbar__sync:hover{border-color:var(--accent)}
+    .topbar__sync:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+    .builds{display:flex; gap:6px; padding:4px; border-radius:12px; background:#0f1115; border:1px solid var(--line); overflow-x:auto}
+    .builds a{display:flex; flex-direction:column; padding:6px 14px; border-radius:8px; color:var(--fg); text-decoration:none; font-weight:700; font-size:13px; line-height:1.3; white-space:nowrap; border:1px solid transparent; transition:background .15s, border-color .15s}
+    .builds a small{font-weight:400; font-size:11px; color:var(--mute)}
+    .builds a:hover{background:#ffffff0d; border-color:var(--b)}
+    .builds a.is-active{background:var(--b); color:#0f1115}
+    .builds a.is-active small{color:#0f1115b3}
+    .builds a:focus-visible{outline:2px solid var(--b); outline-offset:2px}
+    [data-v="old"]{--b:#f5a524} [data-v="new"]{--b:#6aa9ff} [data-v="mac"]{--b:#b48cff}
+
+    /* panel */
+    .panel{position:fixed; top:calc(var(--hdr, 64px) + 16px); right:12px; width:316px; max-height:calc(100vh - var(--hdr, 64px) - 28px); overflow:auto; background:#151821ee; border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:13px; z-index:10; backdrop-filter:blur(6px)}
+    .panel__head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .panel__head b{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute)}
+    .panel .panel__toggle{width:auto; margin:0; padding:3px 10px; font-size:12px}
+    .panel__body{margin-top:8px}
+    .panel-closed .panel{width:auto}
+    .panel-closed .panel__body{display:none}
+    .panel .m{padding:6px 0; border-top:1px solid var(--line)}
+    .panel .m .hint{margin:2px 0 0; font-size:11.5px; line-height:1.4}
+    .panel details{background:none; border:0; border-top:1px solid var(--line); border-radius:0; padding:8px 0 4px; margin:0}
+    .panel summary{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute)}
+    .panel h3{margin:10px 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute)}
+    .panel h3:first-child{margin-top:0}
+    .row{display:flex; justify-content:space-between; gap:8px; padding:2px 0}
+    .row b{font-variant-numeric:tabular-nums; text-align:right}
+    .panel select, .panel button, .panel input[type=range]{width:100%; margin:3px 0}
+    .panel button, .panel select{background:#232733; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font:inherit; cursor:pointer}
+    .panel button.on{background:var(--bad); border-color:var(--bad); color:#fff}
+    .hint{color:var(--mute); font-size:12px; margin:2px 0 4px}
+    .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+
+    /* sync lines (whole page): the red bar is moved by the lib, it must stay glued to the fixed dashed line */
+    body{position:relative}
+    .sync-bar{position:absolute; left:0; right:0; top:0; height:4px; background:var(--bad); z-index:6; pointer-events:none; will-change:transform}
+    .guide{position:fixed; left:0; right:0; top:40vh; border-top:2px dashed var(--accent); pointer-events:none; z-index:7}
+    .no-sync .sync-bar, .no-sync .guide{display:none}
+    /* hide button sits on the blue line, just left of the panel (right edge when the panel is closed / stacked) */
+    .guide__hide{position:absolute; right:364px; top:-13px; pointer-events:auto; padding:3px 10px; border-radius:99px; border:1px solid var(--accent); background:#0f1115; color:var(--accent); font:600 11.5px/1.4 system-ui, sans-serif; cursor:pointer; box-shadow:0 2px 8px #0008}
+    .guide__hide:hover{background:var(--accent); color:#0f1115}
+    .panel-closed .guide__hide{right:12px}
+    @media (max-width:900px){ .guide__hide{right:12px} }
+    /* labels: blue above its line, red below its bar (moves with it) so they never overlap */
+    .guide::after, .sync-bar::after{position:absolute; left:12px; padding:2px 8px; border-radius:6px; font:600 11.5px/1.4 system-ui, sans-serif; white-space:nowrap; box-shadow:0 2px 8px #0008}
+    .guide::after{content:'Blue = fixed guide line, it never moves'; top:-26px; background:var(--accent); color:#0f1115}
+    .sync-bar::after{content:'Red = redrawn by the scroll effects every frame. Good: it sits on the blue line. Bad: it shakes or falls behind = effects lag behind your scroll'; top:8px; background:var(--bad); color:#fff}
+    @media (max-width:760px){
+        .guide::after, .sync-bar::after{font-size:11px; left:8px}
+        .guide::after{content:'Blue = fixed guide line'}
+        .sync-bar::after{content:'Red should sit on blue. Shaking = effects lag'}
+        .guide__hide{right:8px; font-size:11px; padding:2px 8px}
+    }
+
+    /* scenes: each pinned one = tall .track + sticky .stage (below the 64px header) */
+    .scene{margin:56px 0}
+    .scene > p{color:var(--mute); margin:0 0 12px}
+    .track{position:relative}
+    .stage{position:sticky; top:calc(var(--hdr, 64px) + 12px); height:calc(100vh - var(--hdr, 64px) - 28px); overflow:hidden; border-radius:14px; background:var(--card); border:1px solid var(--line)}
+    .zoom__img, .clip{position:absolute; inset:0; will-change:transform}
+    .zoom__title{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; margin:0; font-size:clamp(48px, 10vw, 120px); letter-spacing:.05em; text-shadow:0 4px 30px #000a}
+    .zoom__title span{display:inline-block; will-change:transform}
+    .hf{position:absolute; top:0; bottom:0; left:0; display:flex; align-items:center; gap:24px; padding:0 40px; will-change:transform}
+    .hf__frame{flex:none; width:min(60vw, 420px); height:70%; border-radius:12px; display:flex; align-items:flex-end; padding:16px; font-weight:700; font-size:22px; box-shadow:0 10px 30px #0008}
+    .clip__pct{position:absolute; right:16px; bottom:12px; font:700 28px/1 system-ui; font-variant-numeric:tabular-nums}
+    .words{font-size:28px; line-height:1.5; font-weight:700}
+    .words span{display:inline-block; opacity:.1}
+    .stack__card{position:sticky; height:55vh; margin-bottom:24px; border-radius:14px; padding:20px; font-weight:700; font-size:22px; box-shadow:0 -6px 30px #000a}
+    .layer{position:absolute; width:46%; height:46%; left:27%; top:27%; border-radius:12px; opacity:.85; will-change:transform}
+
+
+    /* emphasis inside the explanation lists: highlighter stroke, color follows the item's tag */
+    /* thin underline only, kept below the letters so the text stays readable */
+    mark{color:#fff; font-weight:600; background:none; text-decoration:underline 2px var(--hl, #6aa9ffaa); text-underline-offset:4px; text-decoration-skip-ink:auto}
+    li:has(> .tag.bad) mark{--hl:#f25f5cbb} li:has(> .tag.warn) mark{--hl:#f5a524bb} li:has(> .tag.ok) mark{--hl:#3ecf8ebb}
+    .why{list-style:none; padding-left:4px}
+    .why li{margin:12px 0}
+    .why li > b:first-of-type{font-size:15.5px; margin-right:2px}
+
+    /* accordion: own chevron (rotates), height animated from JS */
+    summary{list-style:none; user-select:none}
+    summary::-webkit-details-marker{display:none}
+    summary::before{content:''; display:inline-block; width:7px; height:7px; margin:0 10px 2px 2px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform .25s ease}
+    details[open]:not(.is-closing) > summary::before{transform:rotate(45deg)}
+    details > summary ~ *{transition:opacity .25s ease}
+    details.is-closing > summary ~ *, details.is-opening > summary ~ *{opacity:0}
+    @media (prefers-reduced-motion:reduce){ summary::before, details > summary ~ *{transition:none} }
+
+    /* more scenes */
+    .flip{display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; perspective:900px}
+    .flip__tile{aspect-ratio:1; border-radius:10px; display:flex; align-items:flex-end; padding:8px; font-weight:700; will-change:transform}
+    .tiles{position:absolute; inset:0; display:grid; grid-template-columns:repeat(10, 1fr); align-content:center; gap:6px; padding:6%}
+    .tiles i{aspect-ratio:1; border-radius:6px; will-change:transform}
+    .reader{position:absolute; left:0; right:0; top:16px; display:flex; justify-content:center; flex-wrap:wrap; gap:10px; z-index:1}
+    .reader div{background:#0f1115d9; border:1px solid var(--line); padding:8px 12px; border-radius:10px; text-align:center; min-width:86px}
+    .reader b{display:block; font-size:22px; font-variant-numeric:tabular-nums}
+    .reader small{color:var(--mute); font-size:11px}
+    .marquee{position:absolute; left:0; top:calc(38% + var(--i) * 20%); white-space:nowrap; font-weight:800; font-size:clamp(32px, 6vw, 72px); color:hsl(calc(200 + var(--i) * 60) 80% 70%); will-change:transform}
+    .stack--lib .stack__card{transform-origin:50% 0}
+    @media (max-width:760px){ .flip{grid-template-columns:repeat(3, 1fr)} .tiles{grid-template-columns:repeat(8, 1fr)} .reader div{min-width:70px; padding:6px 8px} .reader b{font-size:17px} }
+
+    /* cards */
+    .cards{display:grid; grid-template-columns:repeat(2, 1fr); gap:16px}
+    .card{height:260px; border-radius:12px; overflow:hidden; background:var(--card); position:relative; opacity:.25; transition:opacity .4s}
+    .card.in{opacity:1}
+    .card__img{position:absolute; inset:-60px 0; will-change:transform}
+    .card span{position:absolute; left:12px; bottom:10px; font-weight:600; text-shadow:0 1px 4px #000}
+    @media (max-width:900px){
+        .wrap{margin-right:0; padding-bottom:72px} /* room for the bottom metrics bar */
+        .panel{top:auto; bottom:8px; left:8px; right:8px; width:auto; max-height:60vh; padding:10px 12px; box-shadow:0 -6px 30px #000a; z-index:30}
+        .panel-closed .panel{width:auto}
+    }
+    @media (max-width:760px){
+        .topbar{flex-wrap:wrap; gap:6px 10px; padding:6px 10px; min-height:0}
+        .topbar__now{min-width:0; flex:1}
+        .topbar__now small{display:none}
+        .topbar__now b{display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis}
+        .topbar__sync{padding:4px 10px}
+        .builds{order:3; width:100%; padding:3px}
+        .builds a{flex:1; padding:4px 6px; font-size:12px; text-align:center}
+        .builds a small{font-size:10px}
+        .wrap{padding:20px 14px 72px}
+        h1{font-size:22px}
+        .words{font-size:22px}
+        details{padding:10px 12px}
+        ol, ul{padding-left:20px}
+    }
+</style>
+<script>
+    // ?v=old|new|mac Lenis build · ?lenis=0 → native scroll · ?lib=new|old|none · ?n=24 cards · ?fx=0 no scenes
+    window.Q = new URLSearchParams(location.search);
+    window.CFG = {lenis: Q.get('lenis') !== '0', lib: Q.get('lib') || 'new', n: +Q.get('n') || 24};
+
+    // Monitor loop registered BEFORE Lenis, so each frame it runs first and sees the
+    // scroll position the previous frame painted.
+    window.M = {frames: [], stale: 0, checked: 0, libY: null, lastY: scrollY, dropped: 0, scrollFrames: 0, wheel: [], maxLag: 0};
+    (function loop(t){
+        const y = scrollY, f = M.frames;
+        f.push(t); while(f.length && t - f[0] > 1000) f.shift();
+        if(M.prevT){
+            const dt = t - M.prevT;
+            M.minDt = Math.min(M.minDt || dt, dt) * .999 + dt * .001; // ~ refresh period
+            if(y !== M.lastY){
+                M.scrollFrames++;
+                if(dt > M.minDt * 1.5) M.dropped++;
+                // scrollY at frame start = what the previous frame painted (Lenis only moves it in rAF).
+                // Did the lib's last callback position things for that same scrollY?
+                if(M.probeOn && M.libY !== null){ M.checked++; if(M.libY !== y) M.stale++; }
+            }
+        }
+        M.prevT = t; M.lastY = y;
+        requestAnimationFrame(loop);
+    })(performance.now());
+
+    // IIFE on purpose: a top-level `const s` here kills lenis.min.js ("Identifier 's' has already been declared")
+    (function(){
+        const load = src => document.write('<script src="' + src + '"><\/script>');
+        // ?v=new → 1.3.30, Lenis skipped on Mac · ?v=mac → 1.3.30, Lenis on Mac (tuned) · else bundled 1.3.1
+        const dir = {new: 'lenis-newest-version/', mac: 'lenis-newest-mac/'}[Q.get('v')] || 'lenis/';
+        if(CFG.lenis){
+            if(dir !== 'lenis/') document.write('<link rel="stylesheet" href="' + dir + 'lenis.css">');
+            load(dir + 'lenis.min.js'); load(dir + 'custom-lenis.js');
+        }
+        if(CFG.lib === 'new') load('new-lib/easy-scroll-trigger.js');
+        if(CFG.lib === 'old') load('old-lib/scroll-snooper.min.js');
+    })();
+</script>
+</head>
+<body>
+<header class="topbar">
+    <a class="topbar__home" href="index.html">← Home</a>
+    <div class="topbar__now"><small>Lenis test · current build</small><b id="now-build">—</b></div>
+    <button type="button" class="topbar__sync" id="c-sync-top" title="Show / hide the red and blue sync lines"><i aria-hidden="true"></i><span>Lines: on</span></button>
+    <nav class="builds" aria-label="Lenis build">
+        <a href="lenis-test.html?v=old" data-v="old">Old<small>1.3.1 · lenis/</small></a>
+        <a href="lenis-test.html?v=new" data-v="new">Newest<small>1.3.30 · Mac native</small></a>
+        <a href="lenis-test.html?v=mac" data-v="mac">Newest Mac<small>1.3.30 · Lenis everywhere</small></a>
+    </nav>
+</header>
+<div class="guide"><button type="button" class="guide__hide" id="c-sync-hide" title="Hide the sync lines (show again from the header)">✕ Hide lines</button></div>
+<div class="sync-bar" id="sync-bar"></div>
+
+<aside class="panel" id="panel">
+    <div class="panel__head">
+        <b>Metrics</b>
+        <button id="c-panel" class="panel__toggle" aria-expanded="true" aria-controls="panel-body">Hide</button>
+    </div>
+    <div class="panel__body" id="panel-body">
+        <div class="m"><div class="row"><span>Lenis</span><b id="m-lenis"></b></div>
+            <p class="hint">Is Lenis driving the scroll on this device? "skipped" = the build turns it off here, the page scrolls natively.</p></div>
+        <div class="m"><div class="row"><span>Wheel goes through</span><b id="m-smooth"></b></div>
+            <p class="hint">Lenis = smoothed wheel. native = the OS scrolls (Low Power fallback in newest-mac, or the Wheel mode below).</p></div>
+        <div class="m"><div class="row"><span>Actual rAF</span><b id="m-hz"></b></div>
+            <p class="hint">Frames per second the browser gives JS. Lenis can only move the page this often. Native scroll on a 120Hz Mac runs at 120.</p>
+            <p class="hint warn" id="m-hz-hint"></p></div>
+        <div class="m"><div class="row"><span>Dropped frames (scrolling)</span><b id="m-drop"></b></div>
+            <p class="hint">Frames that took &gt; 1.5× the normal interval while the page moved. Under 3% feels smooth, over 10% visibly stutters.</p></div>
+        <div class="m"><div class="row"><span>Lag now / max</span><b><span id="m-lag"></span> / <span id="m-maxlag"></span></b></div>
+            <p class="hint">How far the page trails behind where your input wants it. Bigger = feels "dragged". Raise lerp to shrink it.</p></div>
+        <div class="m"><div class="row"><span>Red line slipped off blue</span><b id="m-stale"></b></div>
+            <p class="hint">How many frames the red line was not on the blue line. Lenis on: should stay ≈ 0. Lenis off: a high number is normal, the browser scrolls first and the effects catch up 1 frame later.</p></div>
+        <div class="m"><div class="row"><span>Input device</span><b id="m-input">—</b></div>
+            <p class="hint">Trackpad or mouse, guessed from the wheel events. Trackpads already send their own inertia.</p></div>
+
+        <details>
+            <summary>Lenis controls</summary>
+            <label class="hint">lerp: <b id="m-lerp"></b> (old/new 0.08 · mac: 0.12 on Mac). Lower = smoother but more lag.</label>
+            <input id="c-lerp" type="range" min="0.04" max="0.3" step="0.01">
+            <select id="c-mode">
+                <option value="lenis">Wheel: Lenis for everything</option>
+                <option value="hybrid">Wheel: Hybrid (trackpad native, mouse Lenis)</option>
+                <option value="native">Wheel: native (smoothWheel:false, API kept)</option>
+            </select>
+            <div class="row"><span>Current gesture goes through</span><b id="m-route">—</b></div>
+        </details>
+        <details open>
+            <summary>Page controls</summary>
+            <select id="c-lenis"><option value="1">Lenis ON (custom-lenis.js)</option><option value="0">Lenis OFF (native scroll)</option></select>
+            <select id="c-lib"><option value="new">easy-scroll-trigger (new)</option><option value="old">ScrollSnooper (old)</option><option value="none">no lib</option></select>
+            <button id="c-sync">Sync lines: on</button>
+            <button id="c-jank">Simulate busy main thread (60ms / 250ms)</button>
+            <button id="c-reset">Reset measurements</button>
+        </details>
+        <details>
+            <summary>Details</summary>
+            <div class="row"><span>Device / browser</span><b id="m-env"></b></div>
+            <div class="row"><span>Scroll lib</span><b id="m-lib"></b></div>
+            <div class="row"><span>Leaked globals</span><b id="m-globals"></b></div>
+            <p class="hint">Variables lenis.min.js 1.3.1 leaks onto window (t e i s o n r): they break with other scripts' globals.</p>
+            <div class="row"><span>Wheel events / second</span><b id="m-wps"></b></div>
+            <div class="row"><span>Last deltaY</span><b id="m-delta"></b></div>
+        </details>
+    </div>
+</aside>
+
+<div class="wrap">
+    <h1>Lenis on macOS / Safari / iPhone</h1>
+    <p>Test page for 3 Lenis builds (pick with <code>?v=old|new|mac</code>, the build buttons in the sticky header; differences in <code>LENIS-VERSIONS.md</code>), running with easy-scroll-trigger or ScrollSnooper.
+        Open on a Mac (Safari <b>and</b> Chrome), use both trackpad and mouse, compare Lenis on/off with the <b>Metrics</b> panel (right side on desktop, bottom bar on phones).</p>
+
+    <details open>
+        <summary>How to test (5 minutes)</summary>
+        <ol>
+            <li>Serve the folder over http (<code>npx serve .</code>), open <code>lenis-test.html</code> on a Mac in <b>Safari</b>.</li>
+            <li>Look at <b>Actual rAF</b>: a 120Hz MacBook Pro where Safari shows only ~60 → Lenis scrolls at 60 fps while native scroll still runs at 120 fps. Low Power Mode → usually ~30.</li>
+            <li>Scroll with the trackpad and watch <b>Lag target → current</b>: how far the content "chases" your finger. Raise lerp to 0.12–0.15 and try again.</li>
+            <li>Click <b>Simulate busy main thread</b> and scroll: Lenis OFF → the page still scrolls smoothly (only effects stutter). Lenis ON → the scrolling itself stutters.</li>
+            <li>Watch the <b>red line</b> (moved by the lib) and the <b>dashed blue line</b> (fixed) anywhere on the page: they must stay together while you scroll. "Red line slipped off blue" in the panel should stay ≈ 0. Turn them off with <b>Sync lines</b> in the panel.</li>
+            <li>Repeat on Chrome for Mac and on iPhone (on iPhone the old/new builds skip Lenis → native scroll; <code>?v=mac</code> keeps Lenis on, swipes stay native).</li>
+            <li>Compare the 3 builds on a Mac: <code>?v=new</code> → panel says "skipped → native". <code>?v=mac</code> → Lenis running, lerp 0.12. Turn on Low Power Mode, then <b>reload</b> <code>?v=mac</code> → "Wheel" must say "native (low fps)".</li>
+        </ol>
+    </details>
+
+    <details>
+        <summary>How Lenis works (summary of the 1.3.1 source)</summary>
+        <ul>
+            <li>Listens to <code>wheel</code>/<code>touch*</code> on <code>window</code> with <code>passive:false</code> and calls <code>preventDefault()</code> → blocks the browser's own scroll.</li>
+            <li>Adds the delta to <code>targetScroll</code>; each rAF frame moves <code>animatedScroll</code> toward the target with lerp (frame-rate independent: <code>1 - exp(-lerp·60·dt)</code>), then calls <code>window.scrollTo({top, behavior:'instant'})</code>.</li>
+            <li>So the page still really scrolls (sticky, fixed, IntersectionObserver and scroll events all work), but <mark>the scroll position only changes when the main thread gets to run an rAF frame</mark>.</li>
+            <li>Touch: <code>syncTouch</code> defaults to false → touch stays native. The old/newest builds also skip Lenis entirely on iPhone/iPad/Android; newest-mac does not.</li>
+            <li>Page size is cached, refreshed by a ResizeObserver debounced 250ms.</li>
+        </ul>
+    </details>
+
+    <details>
+        <summary>Why macOS / Safari often feels "laggy, not smooth"</summary>
+        <ul class="why">
+            <li><span class="tag bad">main</span> <b>Scrolling leaves the compositor.</b> Native scroll on Mac <mark>runs on its own thread and stays smooth when the main thread is busy</mark>. Lenis moves it all to the main thread: big image decodes, layout, scroll-lib JS… <mark>every stall is a visible stutter</mark>.</li>
+            <li><span class="tag bad">main</span> <b>Trackpads already have macOS inertia.</b> The OS emits a decaying stream of wheel events after you lift your fingers. Lenis adds another lerp layer → <mark>content trails your finger</mark> (lerp 0.08 ≈ ~210ms time constant) and coasts longer. <mark>Smooth with a mouse, "laggy" with a trackpad.</mark></li>
+            <li><span class="tag warn">Safari</span> <b>JS frames are capped.</b> Safari's rAF on ProMotion displays is usually <mark>capped at ~60Hz, ~30Hz in Low Power Mode</mark>. Native scroll stays at 120Hz → <mark>Lenis looks clearly less smooth</mark>. Chrome on Mac runs rAF at 120Hz.</li>
+            <li><span class="tag warn">Safari</span> <b>Rounded scroll positions.</b> Fractional scroll positions (e.g. 1234.37px) may get rounded → the lerp tail alternates 1px/0px steps, <mark>a slight shimmer at the end of each scroll</mark>.</li>
+            <li><span class="tag warn">Mac</span> <b>No rubber-band bounce.</b> <code>preventDefault</code> on wheel removes the bounce at the top/bottom of the page → <mark>feels "not like a Mac"</mark>.</li>
+            <li><b>The theme already knew.</b> Note in the old <code>custom-lenis.js</code>: "Salient's exact device detection, Safari removed": the original Salient theme <mark>deliberately disables Lenis on Safari</mark>.</li>
+        </ul>
+    </details>
+
+    <details>
+        <summary>Issues in the current code (<code>lenis/</code>, 1.3.1)</summary>
+        <ul>
+            <li><span class="tag bad">bug</span> <code>lenis.min.js</code> is not wrapped in an IIFE → it creates globals <code>t e i s o n r</code>. Old WP code like <code>for(i=0; …)</code> (missing <code>var</code>) overwrites <code>window.i</code> → <code>lenisInstance.reinit()</code> breaks; overwriting <code>t</code> → every <code>scrollTo</code> and smooth wheel breaks. Worse: any script with a top-level <code>const s</code>/<code>let e</code>… (very common in WP inline scripts) makes <code>lenis.min.js</code> throw <i>"Identifier 's' has already been declared"</i> → <mark>Lenis does not run anywhere on the site</mark> (this test page hit it while being written). Fix: wrap the file in <code>(function(){ … })();</code>, or use 1.3.30. The panel lists these variables under "Leaked globals".</li>
+            <li><span class="tag warn">config</span> The bundle is <b>1.3.1</b>, but the comments mention v1.3.26; <code>stopInertiaOnNavigate</code> and <code>respectReducedMotion</code> do not exist in 1.3.1 → ignored.</li>
+            <li><span class="tag warn">mobile</span> On iPhone/iPad/Android (and on Mac with the newest build) <code>lenisInstance</code> does nothing / is missing. Callers must fall back themselves (jQuery animate).</li>
+            <li><span class="tag warn">CSS</span> Lenis needs its CSS: <code>.lenis.lenis-stopped{overflow:clip}</code> (so <code>stop()</code> also blocks scrollbar/keys), <code>.lenis.lenis-smooth iframe{pointer-events:none}</code> (iframes swallow wheel). 1.3.30 ships it as <code>lenis.css</code>.</li>
+            <li><span class="tag warn">perf</span> Every scroll start/stop Lenis toggles a class on <code>&lt;html&gt;</code> → full-page style recalc. The rAF loop runs even when idle (fixed in 1.3.30 by <code>autoRaf</code>).</li>
+        </ul>
+    </details>
+
+    <details>
+        <summary>Working with easy-scroll-trigger / ScrollSnooper</summary>
+        <ul>
+            <li><span class="tag ok">compatible</span> Both listen to <code>scroll</code> on <code>window</code> → rAF → read <code>pageYOffset</code>. Lenis scrolls with <code>window.scrollTo</code>, so <mark>the event still fires; no bridge needed</mark>.</li>
+            <li><span class="tag ok">in sync</span> Lenis's rAF is always registered before the lib's within the same frame → the lib reads the position Lenis just set → <mark>parallax matches 100%</mark> (only the first frame of each scroll is 1 frame late, not visible). Measured in Chrome: 1/209 frames off (new), 1/215 (old); native scroll 53/53 off. So Lenis makes scroll-linked effects match better than native.</li>
+            <li><span class="tag bad">risk</span> With Lenis, <mark>every cost of the lib adds directly to scroll stutter</mark>. ScrollSnooper runs <b>every instance every frame</b> and interleaves layout reads/writes → a big stutter source on pages with many instances. easy-scroll-trigger only runs instances near the viewport and batches reads before writes → <mark>a much better fit for Lenis</mark>.</li>
+            <li>The long lerp tail (~1s+) → the lib runs for more frames per scroll than with native.</li>
+        </ul>
+    </details>
+
+    <div id="scenes"></div>
+
+    <h2>Cards (parallax + reveal)</h2>
+    <div class="cards" id="cards"></div>
+</div>
+
+<script>
+(function(){
+    const $ = id => document.getElementById(id);
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 2);
+    const isMac = /Macintosh/.test(ua) && !isIOS;
+    const isSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|Edg|Android/.test(ua);
+    const Lib = window.EasyScrollTrigger || window.ScrollSnooper;
+    const lenis = () => window.lenisInstance && window.lenisInstance.instance();
+
+    $('m-env').textContent = (isIOS ? 'iOS/iPadOS' : isMac ? 'macOS' : navigator.platform) + ' · ' + (isSafari ? 'Safari' : /Firefox/.test(ua) ? 'Firefox' : 'Chromium');
+    $('m-lib').textContent = CFG.lib === 'none' ? 'none' : CFG.lib === 'new' ? 'easy-scroll-trigger' : 'ScrollSnooper';
+    const leaked = ['t', 'e', 'i', 's', 'o', 'n', 'r'].filter(k => k in window);
+    $('m-globals').innerHTML = leaked.length ? `<span class="bad">${leaked.join(' ')}</span>` : '<span class="ok">none</span>';
+    if(!CFG.lenis) $('m-lenis').innerHTML = 'off (native)';
+    else if(!window.Lenis) $('m-lenis').innerHTML = '<span class="bad">failed to load (see console)</span>';
+    else if(!lenis()) $('m-lenis').innerHTML = '<span class="warn">skipped on this device → native</span>';
+    else $('m-lenis').innerHTML = '<span class="ok">running</span> v' + (window.lenisVersion || '?');
+
+    // controls
+    const V = Q.get('v') === 'new' || Q.get('v') === 'mac' ? Q.get('v') : 'old';
+    document.querySelectorAll('.builds a[data-v]').forEach(a => {
+        const q = new URLSearchParams(Q);
+        q.set('v', a.dataset.v);
+        a.href = 'lenis-test.html?' + q;
+        if(a.dataset.v !== V) return;
+        a.classList.add('is-active'); a.setAttribute('aria-current', 'page');
+        $('now-build').textContent = a.firstChild.textContent + ' · ' + a.lastChild.textContent;
+        document.querySelector('.topbar').style.setProperty('--cur', getComputedStyle(a).getPropertyValue('--b'));
+    });
+    $('c-lenis').value = CFG.lenis ? '1' : '0';
+    $('c-lib').value = CFG.lib;
+    const go = () => { Q.set('lenis', $('c-lenis').value); Q.set('lib', $('c-lib').value); location.search = Q; };
+    $('c-lenis').onchange = $('c-lib').onchange = go;
+    const L = lenis();
+    $('c-lerp').disabled = $('c-mode').disabled = !L;
+    // shortcut: heuristic (Chrome/Safari give wheelDeltaY = -3·deltaY for trackpads), verify on a real Mac
+    const isTrackpad = e => e.wheelDeltaY ? e.wheelDeltaY === -3 * e.deltaY : e.deltaMode === 0;
+    // Lenis `virtualScroll` hook: return false → Lenis skips the event without preventDefault → native scroll.
+    // Decide once per gesture (gap > 150ms) so macOS momentum events stay on the same path.
+    let lastWheelT = 0, burstNative = false;
+    const hybrid = ({event: ev}) => {
+        if(ev.type !== 'wheel' || L.isStopped) return true; // stopped (popup open): let Lenis block it
+        if(ev.timeStamp - lastWheelT > 150) burstNative = isTrackpad(ev);
+        lastWheelT = ev.timeStamp;
+        if(burstNative && L.isSmooth) L.reset(); // drop a running mouse-wheel tween, else it fights native scroll
+        $('m-route').textContent = burstNative ? 'native (trackpad)' : 'Lenis (mouse)';
+        return !burstNative;
+    };
+    if(L){
+        $('c-lerp').value = L.options.lerp;
+        $('c-lerp').oninput = e => L.options.lerp = +e.target.value; // read on every wheel event
+        $('c-mode').onchange = e => {
+            L.options.smoothWheel = e.target.value !== 'native';
+            L.options.virtualScroll = e.target.value === 'hybrid' ? hybrid : undefined;
+            $('m-route').textContent = '—';
+        };
+    }
+    // panel open/closed and sync lines on/off, remembered per browser
+    // real header height → --hdr, used by every sticky/fixed offset (the header wraps to 2 rows on phones)
+    const topbar = document.querySelector('.topbar');
+    const setHdr = () => document.documentElement.style.setProperty('--hdr', topbar.offsetHeight + 'px');
+    setHdr();
+    addEventListener('resize', setHdr);
+
+    const setPanel = open => {
+        document.body.classList.toggle('panel-closed', !open);
+        $('c-panel').textContent = open ? 'Hide' : 'Show metrics';
+        $('c-panel').setAttribute('aria-expanded', open);
+        localStorage.setItem('lenisTestPanel', open ? '1' : '0');
+    };
+    const savedPanel = localStorage.getItem('lenisTestPanel');
+    setPanel(savedPanel ? savedPanel === '1' : innerWidth > 900);
+    $('c-panel').onclick = () => setPanel(document.body.classList.contains('panel-closed'));
+    const setSync = on => {
+        document.body.classList.toggle('no-sync', !on);
+        $('c-sync').textContent = 'Sync lines: ' + (on ? 'on' : 'off');
+        $('c-sync-top').lastChild.textContent = 'Lines: ' + (on ? 'on' : 'off');
+        $('c-sync-top').setAttribute('aria-pressed', on);
+        M.probeOn = on && !!Lib;
+        localStorage.setItem('lenisTestSync', on ? '1' : '0');
+    };
+    setSync(localStorage.getItem('lenisTestSync') !== '0');
+    $('c-sync').onclick = $('c-sync-top').onclick = () => setSync(document.body.classList.contains('no-sync'));
+    $('c-sync-hide').onclick = () => setSync(false);
+
+
+    // accordion: animate <details> height open/close (WAAPI; native toggle when reduced motion is on)
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll('details > summary').forEach(sum => sum.addEventListener('click', e => {
+        const d = sum.parentElement;
+        if(calm.matches) return;
+        e.preventDefault();
+        if(d.dataset.busy) return;
+        d.dataset.busy = 1;
+        const cs = getComputedStyle(d);
+        const shut = sum.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        const opening = !d.open, from = d.offsetHeight;
+        if(opening) d.open = true;
+        const to = opening ? d.offsetHeight : shut;
+        d.classList.add(opening ? 'is-opening' : 'is-closing');
+        d.style.overflow = 'hidden';
+        requestAnimationFrame(() => d.classList.remove('is-opening')); // fade content in while it grows
+        const anim = d.animate({height: [from + 'px', to + 'px']}, {duration: 280, easing: 'cubic-bezier(.2,.7,.3,1)'});
+        const done = () => {
+            if(!d.dataset.busy) return;
+            anim.cancel();
+            if(!opening) d.open = false;
+            d.classList.remove('is-closing');
+            d.style.overflow = '';
+            delete d.dataset.busy;
+        };
+        anim.onfinish = done;
+        setTimeout(done, 400); // never leave a section stuck half-open if the animation is paused (background tab)
+    }));
+
+    let jank = 0;
+    $('c-jank').onclick = e => {
+        if(jank){ clearInterval(jank); jank = 0; }
+        else jank = setInterval(() => { const end = performance.now() + 60; while(performance.now() < end){} }, 250);
+        e.target.classList.toggle('on', !!jank);
+    };
+    $('c-reset').onclick = () => Object.assign(M, {stale: 0, checked: 0, dropped: 0, scrollFrames: 0, maxLag: 0});
+
+    // wheel input stats (passive: observe only)
+    let lastWheel = null;
+    addEventListener('wheel', e => { M.wheel.push(performance.now()); lastWheel = e; }, {passive: true, capture: true});
+
+    // cards
+    const cards = $('cards'), frag = document.createDocumentFragment();
+    for(let k = 0; k < CFG.n; k++){
+        const c = document.createElement('div');
+        c.className = 'card';
+        c.innerHTML = `<div class="card__img" style="background:linear-gradient(${k * 37 % 360}deg, hsl(${k * 47 % 360} 70% 45%), hsl(${(k * 47 + 90) % 360} 70% 25%))"></div><span>#${k + 1}</span>`;
+        frag.appendChild(c);
+    }
+    cards.appendChild(frag);
+
+    // scenes (same kinds of effects as new.html/old.html, light paint: gradients, no heavy images)
+    if(Q.get('fx') !== '0') buildScenes();
+    function buildScenes(){
+        const clamp = v => Math.min(1, Math.max(0, v));
+        const grad = k => `linear-gradient(${k * 37 % 360}deg, hsl(${k * 47 % 360} 70% 45%), hsl(${(k * 47 + 90) % 360} 70% 25%))`;
+        const pinned = (vh, inner) => `<div class="track" style="height:${vh}vh"><div class="stage">${inner}</div></div>`;
+        const $$ = (root, sel) => [...root.querySelectorAll(sel)];
+        // progress 0 → 1 while the stage is stuck; skipped when unchanged so off-screen scenes cost nothing
+        const pin = (sec, fn, extra = {}) => {
+            if(!Lib) return;
+            let last;
+            Lib.create({
+                trigger: sec.querySelector('.track'), start: 'top top', end: 'bottom bottom', progressOutOfView: true, ...extra,
+                onScroll: d => { const p = clamp(d.progress); if(p !== last) fn(last = p, d); }
+            });
+        };
+        const SCENES = [
+            {
+                name: 'Sticky zoom', desc: 'Pinned with position: sticky. The background scales and rotates, the letters scatter.',
+                html: pinned(250, `<div class="zoom__img" style="background:${grad(3)}"></div><h3 class="zoom__title">${[...'LENIS'].map(c => `<span>${c}</span>`).join('')}</h3>`),
+                bind: sec => {
+                    const im = sec.querySelector('.zoom__img'), ls = $$(sec, '.zoom__title span');
+                    pin(sec, p => {
+                        im.style.transform = `scale(${1 + p * .8}) rotate(${p * 8}deg)`;
+                        ls.forEach((l, i) => l.style.transform = `translate3d(${(i - 2) * p * 90}px,${Math.sin(i + p * 6) * 50 * p}px,0) rotate(${(i - 2) * p * 20}deg)`);
+                    });
+                }
+            },
+            {
+                name: 'Horizontal frames', desc: 'Vertical scroll drives a row of frames from right to left inside a sticky stage.',
+                html: pinned(400, `<div class="hf">${Array.from({length: 7}, (_, k) => `<div class="hf__frame" style="background:${grad(k + 10)}">Frame ${k + 1}</div>`).join('')}</div>`),
+                bind: sec => {
+                    const row = sec.querySelector('.hf'), stage = sec.querySelector('.stage');
+                    let span = 0;
+                    addEventListener('resize', () => span = 0);
+                    pin(sec, p => {
+                        span = span || row.scrollWidth - stage.clientWidth;
+                        row.style.transform = `translate3d(${-p * span}px,0,0)`;
+                    });
+                }
+            },
+            {
+                name: 'Circle reveal', desc: 'clip-path circle grows with progress while the layer inside zooms out.',
+                html: pinned(220, `<div class="clip" style="background:${grad(21)}"></div><output class="clip__pct">0%</output>`),
+                bind: sec => {
+                    const clip = sec.querySelector('.clip'), out = sec.querySelector('.clip__pct');
+                    pin(sec, p => {
+                        clip.style.clipPath = `circle(${p * 75}% at 50% 50%)`;
+                        clip.style.transform = `scale(${1.5 - p * .5})`;
+                        out.textContent = Math.round(p * 100) + '%';
+                    });
+                }
+            },
+            {
+                name: 'Word reveal', desc: '60 words, one instance each: fade and rise as they cross the viewport.',
+                html: `<p class="words">${Array.from({length: 60}, (_, k) => `<span>${'smooth scroll should feel like the page follows your fingers not drags behind them'.split(' ')[k % 14]}</span>`).join(' ')}</p>`,
+                bind: sec => Lib && $$(sec, '.words span').forEach(w => Lib.create({
+                    trigger: w, start: 'top 90%', end: 'top 55%', progressOutOfView: true,
+                    onScroll: d => {
+                        const p = clamp(d.progress);
+                        w.style.opacity = .1 + p * .9;
+                        w.style.transform = `translate3d(0,${(1 - p) * 24}px,0)`;
+                    }
+                }))
+            },
+            {
+                name: 'Stacking cards (pure CSS sticky)', desc: 'No JS at all: each card is position: sticky and stacks on the previous one. The pattern most projects use for sticky blocks.',
+                html: Array.from({length: 5}, (_, k) => `<div class="stack__card" style="top:calc(var(--hdr, 64px) + ${20 + k * 18}px); background:${grad(k + 30)}">Sticky card ${k + 1}</div>`).join(''),
+                bind: () => {}
+            },
+            {
+                name: 'Parallax layers', desc: '5 layers move at different speeds inside a sticky stage.',
+                html: pinned(240, Array.from({length: 5}, (_, k) => `<div class="layer" style="background:${grad(k + 40)}"></div>`).join('')),
+                bind: sec => {
+                    const layers = $$(sec, '.layer');
+                    pin(sec, p => layers.forEach((l, k) => l.style.transform = `translate3d(${(k - 2) * p * 120}px,${(k - 2) * (p - .5) * 160}px,0) rotate(${(k - 2) * p * 12}deg)`));
+                }
+            },
+            {
+                name: '3D flip tiles', desc: '12 tiles, one instance each: they rotate in 3D at the edges of the viewport and settle flat in the middle.',
+                html: `<div class="flip">${Array.from({length: 12}, (_, k) => `<div class="flip__tile" style="background:${grad(k + 50)}">${k + 1}</div>`).join('')}</div>`,
+                bind: sec => Lib && $$(sec, '.flip__tile').forEach((t, i) => Lib.create({
+                    trigger: t, visibility: true,
+                    onScroll: d => {
+                        const p = d.progress - .5;
+                        t.style.transform = `rotateX(${p * -100}deg) rotateY(${p * (i % 2 ? 36 : -36)}deg) scale(${.7 + d.visibility.proportion * .3})`;
+                    }
+                }))
+            },
+            {
+                name: 'Tiles converge', desc: '80 tiles fly in from random offsets and land in a grid as you scroll through the sticky stage.',
+                html: pinned(260, `<div class="tiles">${Array.from({length: 80}, (_, k) =>
+                    `<i style="background:${grad(k)}" data-x="${(Math.random() - .5) * 1400}" data-y="${(Math.random() - .5) * 900}" data-r="${(Math.random() - .5) * 360}" data-d="${Math.random() * .4}"></i>`).join('')}</div>`),
+                bind: sec => {
+                    const tiles = $$(sec, '.tiles i').map(t => ({t, x: +t.dataset.x, y: +t.dataset.y, r: +t.dataset.r, d: +t.dataset.d}));
+                    pin(sec, p => tiles.forEach(o => {
+                        const k = 1 - clamp((p - o.d) / .5);
+                        o.t.style.transform = `translate3d(${o.x * k}px,${o.y * k}px,0) rotate(${o.r * k}deg) scale(${1 + k})`;
+                        o.t.style.opacity = 1 - k * .8;
+                    }));
+                }
+            },
+            {
+                name: 'Scroll reader', desc: 'Reads the lib data every frame: scroll position, progress, direction, speed. The text rows slide and skew with your scroll speed.',
+                html: pinned(220, `<div class="reader"><div><b data-k="y">0</b><small>scrollY</small></div><div><b data-k="p">0</b><small>progress</small></div>
+                    <div><b data-k="dir">↓</b><small>direction</small></div><div><b data-k="v">0</b><small>px / frame</small></div><div><b data-k="vis">0</b><small>visible px</small></div></div>
+                    ${[0, 1, 2].map(k => `<div class="marquee" style="--i:${k}">${'LENIS · SMOOTH · SCROLL · TRIGGER · '.repeat(8)}</div>`).join('')}`),
+                bind: sec => {
+                    const [y, pr, dir, v, vis] = ['y', 'p', 'dir', 'v', 'vis'].map(k => sec.querySelector(`[data-k="${k}"]`));
+                    const rows = $$(sec, '.marquee');
+                    let lastY = scrollY;
+                    pin(sec, (p, d) => {
+                        const sy = scrollY, vel = sy - lastY;
+                        lastY = sy;
+                        y.textContent = Math.round(sy);
+                        pr.textContent = p.toFixed(3);
+                        dir.textContent = d.direction < 0 ? '↓' : '↑';
+                        v.textContent = Math.round(vel);
+                        vis.textContent = Math.round(d.visibility.pixel);
+                        rows.forEach((r, k) => r.style.transform = `translate3d(${(k % 2 ? 1 : -1) * (sy * (.4 + k * .2) % 1200)}px,0,0) skewX(${Math.max(-30, Math.min(30, vel * -.6))}deg)`);
+                    }, {visibility: true});
+                }
+            },
+            {
+                name: 'Stacking cards + scroll trigger', desc: 'Same sticky stack as above, but the lib shrinks and darkens each card while the next one slides over it.',
+                html: `<div class="stack--lib">${Array.from({length: 5}, (_, k) => `<div class="stack__card" style="top:calc(var(--hdr, 64px) + ${20 + k * 18}px); background:${grad(k + 60)}">Card ${k + 1}</div>`).join('')}</div>`,
+                bind: sec => {
+                    const cards = $$(sec, '.stack__card');
+                    Lib && cards.slice(0, -1).forEach((card, i) => Lib.create({
+                        trigger: cards[i + 1], start: 'top bottom', end: 'top 20%', progressOutOfView: true,
+                        onScroll: d => {
+                            const p = clamp(d.progress);
+                            card.style.transform = `scale(${1 - p * .1})`;
+                            card.style.filter = `brightness(${1 - p * .5})`;
+                        }
+                    }));
+                }
+            }
+        ];
+        const root = $('scenes');
+        SCENES.forEach(sc => {
+            const sec = document.createElement('section');
+            sec.className = 'scene';
+            sec.innerHTML = `<h2>${sc.name}</h2><p>${sc.desc}</p>${sc.html}`;
+            root.appendChild(sec);
+            sc.bind(sec);
+        });
+    }
+
+    if(Lib){
+        cards.querySelectorAll('.card').forEach(c => {
+            const img = c.firstChild;
+            Lib.create({
+                trigger: c,
+                onEnter: () => c.classList.add('in'),
+                onScroll: d => img.style.transform = `translateY(${(d.progress - .5) * -100}px)`
+            });
+        });
+
+        // sync line: its viewport top must equal 40% of the viewport height, on the whole page
+        const bar = $('sync-bar');
+        Lib.create({
+            trigger: document.querySelector('.wrap'),
+            onScroll: () => {
+                const y = scrollY;
+                const top = document.body.getBoundingClientRect().top; // layout is clean: the bar transform doesn't move the body
+                bar.style.transform = `translateY(${innerHeight * .4 - top}px)`;
+                M.libY = y;
+            }
+        });
+    }else{
+        $('m-stale').textContent = 'needs a lib';
+    }
+
+    // panel refresh
+    setInterval(() => {
+        const hz = M.frames.length;
+        $('m-hz').innerHTML = `<span class="${hz < 50 ? 'bad' : hz < 75 ? 'warn' : 'ok'}">${hz} Hz</span>`;
+        $('m-hz-hint').textContent = hz < 50 ? 'rAF is throttled (Low Power Mode / background tab?) → Lenis scrolls very choppily.'
+            : hz < 75 ? 'On a 120Hz (ProMotion) display: Safari caps rAF at ~60 → Lenis 60fps, native 120fps.' : '';
+        const dr = M.scrollFrames ? M.dropped / M.scrollFrames * 100 : 0;
+        $('m-drop').innerHTML = `<span class="${dr > 10 ? 'bad' : dr > 3 ? 'warn' : 'ok'}">${M.dropped} / ${M.scrollFrames} (${dr.toFixed(1)}%)</span>`;
+
+        const now = performance.now();
+        while(M.wheel.length && now - M.wheel[0] > 1000) M.wheel.shift();
+        $('m-wps').textContent = M.wheel.length;
+        if(lastWheel){
+            const d = lastWheel.deltaY;
+            $('m-delta').textContent = `${+d.toFixed(2)} (mode ${lastWheel.deltaMode})`;
+            $('m-input').textContent = isTrackpad(lastWheel) ? 'trackpad?' : 'mouse?';
+        }
+
+        const l = lenis();
+        if(l){
+            const lag = Math.abs(l.targetScroll - l.animatedScroll);
+            M.maxLag = Math.max(M.maxLag, lag);
+            $('m-lag').textContent = lag.toFixed(0) + ' px';
+            $('m-maxlag').textContent = M.maxLag.toFixed(0) + ' px';
+            $('m-lerp').textContent = l.options.lerp;
+            $('m-smooth').innerHTML = l.options.smoothWheel ? '<span class="ok">Lenis</span>' : '<span class="warn">native' + (Q.get('v') === 'mac' && $('c-mode').value !== 'native' ? ' (low fps)' : '') + '</span>';
+        }else{
+            $('m-lag').textContent = $('m-maxlag').textContent = $('m-smooth').textContent = '—';
+            $('m-lerp').textContent = '—';
+        }
+        if(Lib){
+            const sp = M.checked ? M.stale / M.checked * 100 : 0;
+            $('m-stale').innerHTML = `<span class="${sp > 10 ? 'bad' : sp > 2 ? 'warn' : 'ok'}">${M.stale} / ${M.checked} (${sp.toFixed(1)}%)</span>`;
+        }
+    }, 100);
+})();
+</script>
+</body>
+</html>

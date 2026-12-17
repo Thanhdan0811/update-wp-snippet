@@ -1,0 +1,145 @@
+/****************************
+ * Swiper base
+ * Load after swiper.min.css (core only, 4.3 KB). swiper-bundle.min.css is not needed:
+ * arrows and dots are styled here, fade needs two rules.
+****************************/
+[data-swiper] {position:relative;}
+/* equal heights: Swiper sets height:100% on slides, auto lets flex stretch them
+   :where() keeps it at one class, so a slide height set in component CSS still wins */
+:where([data-swiper]) .swiper-slide {height:auto; min-width:0;}
+
+/* before init the flat slides already sit in a row: no layout shift, so no .avoid-cls-slider hack */
+[data-swiper]:not(:has(> .swiper)) {display:flex; overflow:hidden;}
+[data-swiper]:not(:has(> .swiper)) > * {flex:0 0 auto; min-width:0;}
+
+/* locked (every slide fits): Swiper adds these classes to the arrows/dots */
+.swiper-button-lock, .swiper-pagination-lock {display:none !important;}
+/* prevNextButtons:false at this breakpoint (navigation.enabled), arrows sit outside .swiper */
+[data-swiper]:has(> .swiper-navigation-disabled) > .swiper-prev-next-button {display:none;}
+[data-swiper]:has(> .swiper-pagination-disabled) > .swiper-dots {display:none;}
+
+
+/****************************
+ * Fade (from effect-fade.css)
+****************************/
+.swiper-fade .swiper-slide {pointer-events:none; transition-property:opacity;}
+.swiper-fade .swiper-slide-active {pointer-events:auto;}
+
+
+/****************************
+ * Arrows
+****************************/
+.swiper-button {
+    --swiper-btn-size:48px;
+    --swiper-icon-size:14px;
+    --swiper-btn-position:30px;
+    --swiper-btn-opacity:1;
+    --swiper-btn-bg:var(--vii-color-primary);
+    --swiper-btn-bg-hover:var(--vii-color-white);
+    --swiper-btn-color:var(--vii-color-on-primary);
+    --swiper-btn-color-hover:var(--vii-color-primary);
+    --swiper-btn-border:transparent;
+    --swiper-btn-border-hover:var(--swiper-btn-border);
+}
+/* button white */
+.vii-bg-white .swiper-button {
+    --swiper-btn-bg:var(--vii-color-neutral-50);
+    --swiper-btn-bg-hover:var(--vii-color-primary);
+    --swiper-btn-color:var(--vii-color-black);
+    --swiper-btn-color-hover:var(--vii-color-neutral-50);
+}
+
+.swiper-prev-next-button {
+    position:absolute; top:50%; z-index:3; transform:translateY(-50%);
+    width:var(--swiper-btn-size); height:var(--swiper-btn-size); padding:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--swiper-btn-bg); color:var(--swiper-btn-color);
+    border:1px solid var(--swiper-btn-border); border-radius:0;
+    opacity:var(--swiper-btn-opacity); cursor:pointer;
+    transition:background-color .25s, color .25s, border-color .25s, opacity .25s, visibility .25s, margin .25s;
+}
+.swiper-prev-next-button i {font-size:var(--swiper-icon-size); line-height:1; position:relative;}
+.swiper-prev-next-button.previous {left:var(--swiper-btn-position);}
+.swiper-prev-next-button.next {right:var(--swiper-btn-position);}
+.swiper-prev-next-button.previous i {left:-.1em;}
+.swiper-prev-next-button.next i {left:.1em;}
+
+/* custom arrows (vii_swiper_arrows_html) have no <i>: icon from variables
+   theme with icomoon: --swiper-icon-font:var(--vii-font-icomoon); --swiper-icon-prev:"\e926"; --swiper-icon-next:"\e927"; */
+.swiper-prev-next-button:not(:has(i)):before {font-family:var(--swiper-icon-font, inherit); font-size:var(--swiper-icon-size); line-height:1; position:relative;}
+.swiper-prev-next-button.previous:not(:has(i)):before {content:var(--swiper-icon-prev, "\2190"); left:-.1em;}
+.swiper-prev-next-button.next:not(:has(i)):before {content:var(--swiper-icon-next, "\2192"); left:.1em;}
+
+.swiper-prev-next-button:hover {background:var(--swiper-btn-bg-hover); color:var(--swiper-btn-color-hover); border-color:var(--swiper-btn-border-hover);}
+.swiper-prev-next-button:disabled {--swiper-btn-opacity:.5; cursor:default;}
+.swiper-prev-next-button:disabled:hover {background:var(--swiper-btn-bg); color:var(--swiper-btn-color); border-color:var(--swiper-btn-border);}
+
+@media only screen and (max-width:1280px) {
+    .swiper-button {--swiper-btn-size:40px; --swiper-btn-position:10px;}
+}
+@media only screen and (max-width:768px) {
+    .swiper-button {--swiper-btn-size:36px; --swiper-icon-size:12px;}
+}
+
+/* position relative */
+.swiper-button-relative {display:flex; gap:var(--vii-spacing-12);}
+.swiper-button-relative .swiper-prev-next-button {position:relative; top:auto; left:auto; right:auto; transform:none;}
+
+/* visible on hover (add to the [data-swiper] element) */
+@media (hover:hover) {
+    .swiper-button-visible-hover:not(:hover) .swiper-prev-next-button {--swiper-btn-opacity:0; visibility:hidden;}
+    .swiper-button-visible-hover:not(:hover) .swiper-prev-next-button.previous {margin-left:20px;}
+    .swiper-button-visible-hover:not(:hover) .swiper-prev-next-button.next {margin-right:20px;}
+}
+
+
+/****************************
+ * Dots (Pagination module, bulletClass swiper-dot)
+****************************/
+.swiper-dots {display:flex; justify-content:center; gap:8px; padding-top:var(--vii-spacing-32);}
+.swiper-dot {width:10px; height:10px; padding:0; border:0; border-radius:50%; background:rgba(17, 16, 16, .11); cursor:pointer;}
+.swiper-dot:hover {background:rgba(17, 16, 16, .3);}
+.swiper-dot.is-selected {background:var(--vii-color-primary);}
+
+
+/****************************
+ * Simple layout (flickity-simple-layout)
+****************************/
+.swiper-simple-layout {
+    --swiper-items-per-view:3;
+    --swiper-wrapper-w:var(--vii-container);
+    --swiper-item-gap:var(--vii-gap-container);
+    --swiper-item-w:calc((var(--swiper-wrapper-w) + var(--swiper-item-gap)) / var(--swiper-items-per-view));
+}
+.swiper-simple-layout [data-swiper] {
+    margin-left:calc(-1 * var(--vii-gap-side)); margin-right:calc(-1 * var(--vii-gap-side));
+    padding-left:calc(var(--vii-gap-side) - var(--swiper-item-gap) / 2);
+    padding-right:calc(var(--vii-gap-side) - var(--swiper-item-gap) / 2);
+}
+.swiper-simple-layout [data-swiper]:not(:has(> .swiper)) > *,
+.swiper-simple-layout .swiper-wrapper > * {
+    width:var(--swiper-item-w);
+    padding-left:calc(var(--swiper-item-gap) / 2); padding-right:calc(var(--swiper-item-gap) / 2);
+}
+.swiper-simple-layout__heading {gap:10px var(--vii-gap-container);}
+.swiper-simple-layout:has(.is-cannot-slide) .swiper-simple-layout__heading:not(:has(.wpb_text_column)) {margin-bottom:0;}
+
+@media (max-width:920px) {
+    .swiper-simple-layout {--swiper-item-w:40vw;}
+    .swiper-simple-layout,
+    .swiper-simple-layout .swiper {overflow:visible;}
+    .swiper-simple-layout__heading:not(:has(.wpb_text_column)) {margin-bottom:0;}
+    .swiper-simple-layout .swiper-button-relative {display:none;}
+}
+@media (max-width:920px) and (min-width:769px) {
+    .swiper-simple-layout:is(.has-2-items, .has-single-item) {
+        --swiper-item-w:calc((var(--swiper-wrapper-w) + var(--swiper-item-gap)) / 2);
+    }
+}
+@media only screen and (max-width:768px) {
+    .swiper-simple-layout {--swiper-item-w:64vw;}
+}
+@media only screen and (max-width:480px) {
+    .swiper-simple-layout {--swiper-item-w:90vw;}
+    .swiper-simple-layout.has-single-item {--swiper-item-w:calc(var(--swiper-wrapper-w) + var(--swiper-item-gap));}
+}

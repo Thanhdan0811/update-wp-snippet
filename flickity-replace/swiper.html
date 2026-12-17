@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flickity vs Swiper — can Swiper replace Flickity?</title>
+    <link rel="stylesheet" href="old-flickity/css/flickity.min.css">
+    <link rel="stylesheet" href="old-flickity/css/flickity-extend.css">
+    <link rel="stylesheet" href="swiper/css/swiper.min.css">
+    <link rel="stylesheet" href="swiper/css/swiper-extend.css">
+    <link rel="stylesheet" href="demo.css">
+</head>
+<body class="vs-swiper">
+
+<header class="page-head">
+    <div class="container">
+        <nav class="page-switch" aria-label="Comparisons">
+            <a href="../index.html#carousel">← Home</a>
+            <a href="index.html">Flickity vs Embla</a>
+            <a href="swiper.html" aria-current="page">Flickity vs Swiper</a>
+        </nav>
+        <span class="badge badge--flk">Flickity 3.0.0</span> <span class="badge badge--swp">Swiper 14.5.0</span>
+        <h1 style="margin-top:14px">Flickity vs Swiper</h1>
+        <p>Can Swiper replace Flickity in the ViiVue themes? Same method as the <a href="index.html">Embla comparison</a>: size, strengths and weaknesses, how each Flickity customization (<code>flickity-extend.css</code>, <code>flickity-custom.js</code>, <code>flickity-responsive</code>, per-project vendor files) maps to Swiper, then the 5 sliders from real projects rebuilt twice: <b>Flickity on top, Swiper below</b>, same markup, same component CSS.</p>
+        <p>Try on each pair: mouse drag, touch swipe, touchpad two-finger swipe (or <kbd>Shift</kbd> + wheel), Tab through the links, resize the window across 1180 / 920 / 768 / 480 px.
+            Script parse + auto-init: Flickity <b data-perf="flk">…</b>, Swiper <b data-perf="swp">…</b> (this page, indicative only).</p>
+    </div>
+</header>
+
+<div class="page-tabs">
+    <div class="container">
+        <div class="page-tabs__list" role="tablist" aria-label="Sections">
+            <button class="page-tab" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true">Overview &amp; size</button>
+            <button class="page-tab" role="tab" id="tab-examples" aria-controls="examples" aria-selected="false" tabindex="-1">Examples</button>
+            <button class="page-tab" role="tab" id="tab-pros-cons" aria-controls="pros-cons" aria-selected="false" tabindex="-1">Strengths / weaknesses</button>
+            <button class="page-tab" role="tab" id="tab-mapping" aria-controls="mapping" aria-selected="false" tabindex="-1">Feature mapping</button>
+            <button class="page-tab" role="tab" id="tab-projects" aria-controls="projects" aria-selected="false" tabindex="-1">Per project</button>
+            <button class="page-tab" role="tab" id="tab-migration" aria-controls="migration" aria-selected="false" tabindex="-1">Migration</button>
+            <span class="page-tabs__bar" aria-hidden="true"></span>
+        </div>
+    </div>
+</div>
+
+<main class="tab-panels">
+<div class="tab-panel is-active" id="overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1">
+<!-- ============================================================ OVERVIEW / SIZE -->
+<section class="section">
+    <div class="container">
+        <div class="verdict verdict--top">
+            <h3>Verdict</h3>
+            <p>Swiper can replace Flickity for all 5 sliders in the <a href="#examples">Examples</a> tab, with the same component CSS and markup (vendor class names and option names change). It is the closest to Flickity in spirit: arrows, dots, accessibility, autoplay, fade, auto height, free mode and the "can't slide" lock are all built in, so <code>swiper-custom.js</code> is mostly glue (data-attribute init, Flickity-style option names, custom arrows, parallax, bg lazyload).
+                The price is size: <b>about 2× Flickity and 2.5× Embla</b> in gzip, and two migration traps (mobile-first breakpoints that don't cascade, loop that reorders the slides).
+                Pick Swiper when a project needs what only Swiper ships (thumbs gallery, zoom, grid, virtual slides, 3D effects); for these 5 sliders <a href="index.html">Embla</a> does the same job lighter.</p>
+        </div>
+
+        <h2 style="margin-top:40px">Flickity vs Embla vs Swiper</h2>
+        <div class="table-wrap">
+            <table class="matrix">
+                <thead><tr><th></th><th><span class="badge badge--flk">Flickity</span></th><th><span class="badge badge--emb">Embla</span></th><th><span class="badge badge--swp">Swiper</span></th></tr></thead>
+                <tbody>
+                <tr><th>Version / release</th><td>3.0.0 (2022), unmaintained</td><td>8.6.0, v9 in RC</td><td>14.5.0 (Nov 2026), very active</td></tr>
+                <tr><th>License</th><td class="bad">GPLv3 or paid commercial</td><td class="good">MIT</td><td class="good">MIT</td></tr>
+                <tr><th>Stack used here, gzip</th><td>22.8 KB</td><td class="good">16.7 – 19.8 KB</td><td class="bad">36.1 – 51.3 KB</td></tr>
+                <tr><th>Core only, gzip</th><td>11.3 KB</td><td class="good">7.2 KB</td><td class="bad">20.3 KB (UMD core)</td></tr>
+                <tr><th>Built-in UI</th><td class="good">arrows, dots</td><td class="bad">none (headless)</td><td class="good">arrows, dots, fraction, progress bar, scrollbar</td></tr>
+                <tr><th>Accessibility</th><td>keys, labels; <code>aria-hidden</code> on visible cells</td><td class="bad">by hand (plugin is v9 only)</td><td class="good">a11y module: roles, labels, live region, focus</td></tr>
+                <tr><th>Breakpoints</th><td class="bad">none (flickity-responsive rebuilds)</td><td class="good">media queries, no rebuild</td><td>min-width, no rebuild, <b>no cascade</b></td></tr>
+                <tr><th>Layout</th><td class="bad">absolute cells, CLS</td><td class="good">flex slides</td><td class="good">flex slides</td></tr>
+                <tr><th>Touchpad</th><td>prototype patch (1:1)</td><td class="good">WheelGestures plugin (1:1)</td><td>mousewheel module (1 slide per gesture, 1:1 in free mode)</td></tr>
+                <tr><th>Fade / auto height / autoplay</th><td>fade add-on / native / native</td><td>3 plugins</td><td class="good">native modules</td></tr>
+                <tr><th>Extras</th><td>asNavFor, fullscreen add-ons</td><td>auto scroll, class names</td><td class="good">thumbs, zoom, grid, virtual, 3D effects, hash, parallax</td></tr>
+                <tr><th>Our custom layer</th><td>custom 4.0 + responsive 3.1 KB gz</td><td>3.9 KB gz, more to maintain</td><td class="good">4.4 KB gz, mostly glue</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 style="margin-top:40px">Size</h2>
+        <p class="lead">Measured on the files in this folder (gzip -9). Swiper's classic script is the bundle with every module; a smaller build needs the ES modules (<code>swiper/js/swiper-esm.js</code>, WP 6.5+ script modules), which this page can't use over <code>file://</code>.</p>
+
+        <div class="bars">
+            <div class="bar"><span>Swiper bundle (UMD) stack</span><span class="bar__track"><span class="bar__fill bar__fill--swp" style="width:100%"></span></span><span class="bar__val">51.3 KB gz</span></div>
+            <div class="bar"><span>Swiper ESM, everything on this page</span><span class="bar__track"><span class="bar__fill bar__fill--swp" style="width:85%"></span></span><span class="bar__val">43.8 KB gz</span></div>
+            <div class="bar"><span>Swiper ESM, basic slider + arrows</span><span class="bar__track"><span class="bar__fill bar__fill--swp" style="width:70%"></span></span><span class="bar__val">36.1 KB gz</span></div>
+            <div class="bar"><span>Flickity stack (JS + CSS)</span><span class="bar__track"><span class="bar__fill bar__fill--flk" style="width:44%"></span></span><span class="bar__val">22.8 KB gz</span></div>
+            <div class="bar"><span>Embla, everything on its page</span><span class="bar__track"><span class="bar__fill bar__fill--emb" style="width:39%"></span></span><span class="bar__val">19.8 KB gz</span></div>
+        </div>
+
+        <div class="cols">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Swiper file</th><th class="num">Raw</th><th class="num">Gzip</th></tr></thead>
+                    <tbody>
+                    <tr><td><code>swiper-bundle.min.js</code> 14.5.0 (all modules)</td><td class="num">151.8 KB</td><td class="num">43.8 KB</td></tr>
+                    <tr><td><code>swiper-custom.js</code> (new, comments included)</td><td class="num">11.8 KB</td><td class="num">4.4 KB</td></tr>
+                    <tr><td><code>swiper.min.css</code> (core)</td><td class="num">4.3 KB</td><td class="num">1.2 KB</td></tr>
+                    <tr><td><code>swiper-extend.css</code> (new)</td><td class="num">6.9 KB</td><td class="num">1.9 KB</td></tr>
+                    <tr class="total"><td>UMD stack (this page)</td><td class="num">174.8 KB</td><td class="num">51.3 KB</td></tr>
+                    <tr><td><code>swiper-bundle.min.css</code> <span class="badge badge--no">not loaded</span></td><td class="num">14.3 KB</td><td class="num">2.9 KB</td></tr>
+                    <tr><td><code>swiper.min.js</code> UMD core, no modules <span class="badge badge--no">not usable</span></td><td class="num">66.7 KB</td><td class="num">20.3 KB</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Swiper ES modules</th><th class="num">Raw</th><th class="num">Gzip</th></tr></thead>
+                    <tbody>
+                    <tr><td>core (<code>swiper.min.mjs</code> + 2 shared)</td><td class="num">72.0 KB</td><td class="num">21.9 KB</td></tr>
+                    <tr><td><code>navigation</code> / <code>a11y</code> / <code>mousewheel</code></td><td class="num">4.2 / 7.0 / 4.6</td><td class="num">1.7 / 2.3 / 1.8</td></tr>
+                    <tr><td><code>pagination</code> / <code>free-mode</code></td><td class="num">9.1 / 3.4</td><td class="num">2.9 / 1.3</td></tr>
+                    <tr><td><code>autoplay</code> / <code>effect-fade</code></td><td class="num">4.0 / 1.8</td><td class="num">1.5 / 0.9</td></tr>
+                    <tr><td>basic: core + navigation + a11y + mousewheel (8 files)</td><td class="num">88.5 KB</td><td class="num">28.1 KB</td></tr>
+                    <tr><td>all 7 modules this page uses (15 files)</td><td class="num">108.8 KB</td><td class="num">35.8 KB</td></tr>
+                    <tr class="total"><td>Stack: basic / all + entry + custom + CSS</td><td class="num">112.5 / 132.8 KB</td><td class="num">36.1 / 43.8 KB</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="warn">Swiper is the heaviest option: the smallest useful build (ESM, basic) is 13 KB gz more than the whole Flickity stack, the classic bundle 28 KB more. On the plus side the custom layer does less: no plugin hunting, no accessibility by hand.</p>
+    </div>
+</section>
+</div>
+
+<div class="tab-panel" id="examples" role="tabpanel" aria-labelledby="tab-examples" tabindex="-1" inert>
+    <nav class="container chips" aria-label="Examples">
+        <a href="#demo-news">1. News &amp; events</a>
+        <a href="#demo-blog">2. Blog</a>
+        <a href="#demo-insight">3. Insight</a>
+        <a href="#demo-experience">4. Experience</a>
+        <a href="#demo-image">5. Image</a>
+        <a href="#demo-fade">6. Fade + dots</a>
+        <a href="#demo-parallax">7. Parallax</a>
+    </nav>
+    <p class="container mode-legend">Every example moves <span class="mode">1 item per slide</span>: one item per arrow click, autoplay step or drag (a long drag stops at the next item, it doesn't skip). <span class="mode mode--free">Free scroll</span> examples have no snapping: a drag glides with momentum and stops anywhere, the arrows still move one item.</p>
+<!-- ============================================================ 1. NEWS EVENT -->
+<section class="section" id="demo-news">
+    <div class="container demo-head">
+        <h2>1. News &amp; events slider</h2>
+        <p class="src">SuccessSoftware · <code>components/news-event-slider</code> · heading on the left, free scroll, no arrows, viewport visible to the screen edge</p>
+        <div class="demo-notes">
+            <div><span class="badge badge--flk">Flickity</span><ul>
+                <li><code>freeScroll</code>, <code>.flickity-full-slider</code></li>
+                <li>JS: equal card heights + <code>reloadCells()</code> on resize, click blocked after drag</li>
+                <li><code>min-height: calc(80px + 12px + ...)</code> in CSS against layout shift</li>
+            </ul></div>
+            <div><span class="badge badge--swp">Swiper</span><ul>
+                <li><code>{"freeMode":true}</code>, <code>.swiper-full-slider</code></li>
+                <li>No component JS: slides stretch (<code>.swiper-slide {height:auto}</code>), <code>preventClicks</code> blocks the click after drag</li>
+                <li>No <code>min-height</code> hack. Compare the card heights.</li>
+            </ul></div>
+        </div>
+    </div>
+
+    <div class="lib lib--flk">
+        <div class="lib__label"><span class="badge badge--flk">Flickity</span> <span class="mode mode--free" title="Drag glides and stops anywhere: no snapping to an item">Free scroll</span></div>
+        <div class="ifs-news-event-slider d-flex fw-wrap ps-relative overflow-hidden">
+            <div class="ifs-news-event-slider__header wpb_text_column">
+                <div class="mb24"><h2>News &amp; events</h2></div>
+                <div class="ifs-news-event-slider__header-description"><p>The latest from our teams. Drag, swipe or use a touchpad to browse.</p></div>
+                <div class="ifs-news-event-slider__button mt24"><a class="btn" href="#">All news</a></div>
+            </div>
+            <div class="ifs-news-event-slider__items flickity-full-slider ps-relative overflow-hidden avoid-cls-slider"
+                 data-flickity-responsive='{"fade":false,"pageDots":false,"freeScroll":true,"prevNextButtons":false,"groupCells":1,"cellAlign":"left","wrapAround":false,"autoPlay":false,"pauseAutoPlayOnHover":false}'
+                 data-cards="news"></div>
+        </div>
+    </div>
+
+    <div class="lib lib--swp">
+        <div class="lib__label"><span class="badge badge--swp">Swiper</span> <span class="mode mode--free" title="Drag glides and stops anywhere: no snapping to an item">Free scroll</span></div>
+        <div class="ifs-news-event-slider d-flex fw-wrap ps-relative overflow-hidden">
+            <div class="ifs-news-event-slider__header wpb_text_column">
+                <div class="mb24"><h2>News &amp; events</h2></div>
+                <div class="ifs-news-event-slider__header-description"><p>The latest from our teams. Drag, swipe or use a touchpad to browse.</p></div>
+                <div class="ifs-news-event-slider__button mt24"><a class="btn" href="#">All news</a></div>
+            </div>
+            <div class="ifs-news-event-slider__items swiper-full-slider ps-relative overflow-hidden"
+                 data-swiper='{"freeMode":true}'
+                 data-cards="news"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ 2. BLOG -->
+<section class="section" id="demo-blog">
+    <div class="container demo-head">
+        <h2>2. Blog slider</h2>
+        <p class="src">Pyrosystem · <code>components/blog-slider</code> · heading column + 2 cards per view (simple layout), arrows centered on the image and shown on hover, no arrows ≤ 920px</p>
+        <div class="demo-notes">
+            <div><span class="badge badge--flk">Flickity</span><ul>
+                <li><code>prevNextButtons</code> + <code>responsive: [{breakpoint: 920, settings: {prevNextButtons: false}}]</code> (rebuilds the slider)</li>
+                <li><code>ariaHiddenFocus: false</code> (flickity-custom "Focusable cells")</li>
+                <li><code>.flickity-simple-layout</code>, <code>.flickity-button-blog-slider</code></li>
+            </ul></div>
+            <div><span class="badge badge--swp">Swiper</span><ul>
+                <li><code>{"breakpoints":{"921":{"prevNextButtons":true}}}</code>: mobile first, so the setting is inverted (no rebuild, <code>navigation.enabled</code>)</li>
+                <li>Tab through the cards: the a11y module slides to the focused one</li>
+                <li><code>.swiper-simple-layout</code>, <code>.swiper-button-blog-slider</code>, same component CSS</li>
+            </ul></div>
+        </div>
+    </div>
+
+    <div class="lib lib--flk">
+        <div class="lib__label"><span class="badge badge--flk">Flickity</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="container">
+            <div class="vii-blog-slider">
+                <div class="vii-blog-slider__inner d-flex fw-wrap has-content flickity-simple-layout" data-flickity-wrapper>
+                    <div class="vii-blog-slider__heading">
+                        <div class="vii-blog-slider__heading-inner wpb_text_column">
+                            <h2>Latest articles</h2>
+                            <p>Guides and news on fire protection systems, standards and maintenance.</p>
+                            <a class="btn" href="#">View all</a>
+                        </div>
+                    </div>
+                    <div class="vii-blog-slider__items-wrap">
+                        <div class="vii-blog-slider__items flickity-button-blog-slider avoid-cls-slider"
+                             data-flickity-responsive='{"wrapAround":false,"autoPlay":false,"pauseAutoPlayOnHover":false,"prevNextButtons":true,"contain":true,"pageDots":false,"ariaHiddenFocus":false,"cellAlign":"left","responsive":[{"breakpoint":920,"settings":{"prevNextButtons":false}}]}'
+                             data-cards="blog"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lib lib--swp">
+        <div class="lib__label"><span class="badge badge--swp">Swiper</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="container">
+            <div class="vii-blog-slider">
+                <div class="vii-blog-slider__inner d-flex fw-wrap has-content swiper-simple-layout" data-swiper-wrapper>
+                    <div class="vii-blog-slider__heading">
+                        <div class="vii-blog-slider__heading-inner wpb_text_column">
+                            <h2>Latest articles</h2>
+                            <p>Guides and news on fire protection systems, standards and maintenance.</p>
+                            <a class="btn" href="#">View all</a>
+                        </div>
+                    </div>
+                    <div class="vii-blog-slider__items-wrap">
+                        <div class="vii-blog-slider__items swiper-button-blog-slider"
+                             data-swiper='{"breakpoints":{"921":{"prevNextButtons":true}}}'
+                             data-cards="blog"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ 3. INSIGHT -->
+<section class="section" id="demo-insight">
+    <div class="container demo-head">
+        <h2>3. Insight slider</h2>
+        <p class="src">SuccessSoftware · <code>components/insight-slider</code> · JS init, heading with arrows outside the slider, full width with "hybrid" first/last padding, autoplay 3s, pause on hover</p>
+        <div class="demo-notes">
+            <div><span class="badge badge--flk">Flickity</span><ul>
+                <li><code>new FlickityResponsive(el, {..., wrapAround: count &gt; 4 &amp;&amp; isLoop, responsive: [...]})</code> on load</li>
+                <li>Arrows from <code>ifs_heading_slider()</code> via <code>[data-prev-arrow]</code> / <code>[data-next-arrow]</code></li>
+                <li>At the last slide autoplay stops (no wrapAround)</li>
+            </ul></div>
+            <div><span class="badge badge--swp">Swiper</span><ul>
+                <li><code>SwiperResponsive(el, {loop, autoplay, breakpoints: {769: ..., 921: ...}})</code>, same rules, mobile first</li>
+                <li>Same arrow markup with <code>swiper-*</code> classes, passed to the Navigation module</li>
+                <li><code>autoplay: {delay, stopOnLastSlide: true}</code>: stops at the end like Flickity</li>
+            </ul></div>
+        </div>
+    </div>
+
+    <div class="lib lib--flk theme-success">
+        <div class="lib__label"><span class="badge badge--flk">Flickity</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="ifs-insight-slider slider-autoplay" data-flickity-wrapper data-autoplay-speed="3000">
+            <div class="container">
+                <div class="ifs-heading-slider fl-center-v mb32 jc-space-between">
+                    <div class="ifs-heading-slider__title wpb_text_column"><h2 style="margin:0">Insights</h2></div>
+                    <div class="hidden-tablet-v">
+                        <div class="flickity-button-relative">
+                            <button class="flickity-button flickity-prev-next-button previous z3" data-prev-arrow type="button" aria-label="Previous"><span class="visually-hidden">Previous</span></button>
+                            <button class="flickity-button flickity-prev-next-button next z3" data-next-arrow type="button" aria-label="Next"><span class="visually-hidden">Next</span></button>
+                        </div>
+                    </div>
+                </div>
+                <hr class="plus-divider">
+            </div>
+            <div class="overflow-hidden">
+                <div class="ifs-insight-slider__items avoid-cls-slider ps-relative" data-cards="insight"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lib lib--swp theme-success">
+        <div class="lib__label"><span class="badge badge--swp">Swiper</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="ifs-insight-slider slider-autoplay" data-swiper-wrapper data-autoplay-speed="3000">
+            <div class="container">
+                <div class="ifs-heading-slider fl-center-v mb32 jc-space-between">
+                    <div class="ifs-heading-slider__title wpb_text_column"><h2 style="margin:0">Insights</h2></div>
+                    <div class="hidden-tablet-v">
+                        <div class="swiper-button-relative">
+                            <button class="swiper-button swiper-prev-next-button previous z3" data-prev-arrow type="button" aria-label="Previous"><span class="visually-hidden">Previous</span></button>
+                            <button class="swiper-button swiper-prev-next-button next z3" data-next-arrow type="button" aria-label="Next"><span class="visually-hidden">Next</span></button>
+                        </div>
+                    </div>
+                </div>
+                <hr class="plus-divider">
+            </div>
+            <div class="overflow-hidden">
+                <div class="ifs-insight-slider__items ps-relative" data-cards="insight"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ 4. EXPERIENCE -->
+<section class="section" id="demo-experience">
+    <div class="container demo-head">
+        <h2>4. Experience slider</h2>
+        <p class="src">AmicaTravel · <code>components/experience-slider</code> · simple layout, 3 per view, heading with outlined round arrows; set the window narrower than 920px to see the bleed layout</p>
+        <div class="demo-notes">
+            <div><span class="badge badge--flk">Flickity</span><ul>
+                <li><code>vii_flickity_simple_layout_open()</code> + <code>vii_flickity_simple_layout_heading()</code></li>
+                <li><code>{"contain":true,"cellAlign":"left","prevNextButtons":false,...}</code></li>
+            </ul></div>
+            <div><span class="badge badge--swp">Swiper</span><ul>
+                <li>Same helpers, <code>swiper-simple-layout</code> classes</li>
+                <li><code>{}</code>: start alignment and contain are Swiper's defaults</li>
+            </ul></div>
+        </div>
+    </div>
+
+    <div class="lib lib--flk lib--gray theme-amica">
+        <div class="lib__label"><span class="badge badge--flk">Flickity</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="container">
+            <div class="vii-experience-slider heading-align-left overflow-hidden flickity-simple-layout" data-flickity-wrapper>
+                <div class="flickity-simple-layout__heading d-flex ai-end jc-space-between">
+                    <div class="wpb_text_column flickity-simple-layout__heading-txt"><h2 style="margin:0">Signature experiences</h2></div>
+                    <div class="flickity-button-relative">
+                        <button class="flickity-button flickity-prev-next-button previous z3" data-prev-arrow type="button" aria-label="Previous"><span class="visually-hidden">Previous</span></button>
+                        <button class="flickity-button flickity-prev-next-button next z3" data-next-arrow type="button" aria-label="Next"><span class="visually-hidden">Next</span></button>
+                    </div>
+                </div>
+                <div class="vii-experience-slider__items avoid-cls-slider ps-relative overflow-hidden"
+                     data-flickity-responsive='{"wrapAround":false,"autoPlay":false,"pauseAutoPlayOnHover":false,"prevNextButtons":false,"contain":true,"pageDots":false,"cellAlign":"left"}'
+                     data-cards="experience"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lib lib--swp lib--gray theme-amica">
+        <div class="lib__label"><span class="badge badge--swp">Swiper</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="container">
+            <div class="vii-experience-slider heading-align-left overflow-hidden swiper-simple-layout" data-swiper-wrapper>
+                <div class="swiper-simple-layout__heading d-flex ai-end jc-space-between">
+                    <div class="wpb_text_column swiper-simple-layout__heading-txt"><h2 style="margin:0">Signature experiences</h2></div>
+                    <div class="swiper-button-relative">
+                        <button class="swiper-button swiper-prev-next-button previous z3" data-prev-arrow type="button" aria-label="Previous"><span class="visually-hidden">Previous</span></button>
+                        <button class="swiper-button swiper-prev-next-button next z3" data-next-arrow type="button" aria-label="Next"><span class="visually-hidden">Next</span></button>
+                    </div>
+                </div>
+                <div class="vii-experience-slider__items ps-relative overflow-hidden"
+                     data-swiper='{}'
+                     data-cards="experience"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ 5. IMAGE -->
+<section class="section" id="demo-image">
+    <div class="container demo-head">
+        <h2>5. Image slider</h2>
+        <p class="src">AmicaTravel · <code>components/image-slider</code> · images keep their ratio (landscape / portrait), free scroll with slow attraction, full-height arrow zones with a button following the mouse (≥ 1181px)</p>
+        <div class="demo-notes">
+            <div><span class="badge badge--flk">Flickity</span><ul>
+                <li><code>{"freeScroll":true,"selectedAttraction":0.016,"contain":true,...}</code></li>
+                <li>Custom arrows <code>&lt;button data-prev-arrow data-mouse-container&gt;</code>, hidden when disabled</li>
+            </ul></div>
+            <div><span class="badge badge--swp">Swiper</span><ul>
+                <li><code>{"freeMode":true,"speed":700}</code></li>
+                <li>Same arrow markup, unchanged: the Navigation module sets <code>disabled</code> on them</li>
+            </ul></div>
+        </div>
+    </div>
+
+    <div class="lib lib--flk">
+        <div class="lib__label"><span class="badge badge--flk">Flickity</span> <span class="mode mode--free" title="Drag glides and stops anywhere: no snapping to an item">Free scroll</span></div>
+        <div class="vii-image-slider overflow-hidden ps-relative" data-flickity-wrapper>
+            <div class="vii-image-slider__items avoid-cls-slider"
+                 data-flickity-responsive='{"cellAlign":"left","contain":true,"pageDots":false,"prevNextButtons":false,"wrapAround":false,"autoPlay":false,"pauseAutoPlayOnHover":false,"selectedAttraction":0.016,"freeScroll":true}'
+                 data-cards="image" data-count="8"></div>
+            <button class="vii-image-slider__arrow left ps-absolute t0 b0 l0 fl-center" data-prev-arrow data-mouse-container type="button">
+                <span class="vii-image-slider__arrow-button fl-center ar-1 bar-circle" data-mouse-follower="0.15"><i class="icon-arrow-left"></i></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="vii-image-slider__arrow right ps-absolute t0 b0 r0 fl-center" data-next-arrow data-mouse-container type="button">
+                <span class="vii-image-slider__arrow-button fl-center ar-1 bar-circle" data-mouse-follower="0.15"><i class="icon-arrow-right"></i></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="lib lib--swp">
+        <div class="lib__label"><span class="badge badge--swp">Swiper</span> <span class="mode mode--free" title="Drag glides and stops anywhere: no snapping to an item">Free scroll</span></div>
+        <div class="vii-image-slider overflow-hidden ps-relative" data-swiper-wrapper>
+            <div class="vii-image-slider__items"
+                 data-swiper='{"freeMode":true,"speed":700}'
+                 data-cards="image" data-count="8"></div>
+            <button class="vii-image-slider__arrow left ps-absolute t0 b0 l0 fl-center" data-prev-arrow data-mouse-container type="button">
+                <span class="vii-image-slider__arrow-button fl-center ar-1 bar-circle" data-mouse-follower="0.15"><i class="icon-arrow-left"></i></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="vii-image-slider__arrow right ps-absolute t0 b0 r0 fl-center" data-next-arrow data-mouse-container type="button">
+                <span class="vii-image-slider__arrow-button fl-center ar-1 bar-circle" data-mouse-follower="0.15"><i class="icon-arrow-right"></i></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ 6. FADE -->
+<section class="section" id="demo-fade">
+    <div class="container demo-head">
+        <h2>6. Fade + dots + autoplay + adaptive height <small style="font-weight:400;color:var(--vii-color-muted)">(extra: features not in the 5 sliders)</small></h2>
+        <div class="demo-notes">
+            <div><span class="badge badge--flk">Flickity</span><ul>
+                <li><code>{"fade":true,"pageDots":true,"prevNextButtons":true,"autoPlay":4000,"wrapAround":true,"adaptiveHeight":true}</code></li>
+                <li>Needs <code>flickity-fade.js</code> + <code>!important</code> opacity in extend CSS</li>
+            </ul></div>
+            <div><span class="badge badge--swp">Swiper</span><ul>
+                <li><code>{"fade":true,"pageDots":true,"prevNextButtons":true,"autoplay":4000,"loop":true,"autoHeight":true}</code></li>
+                <li>All native: <code>effect: 'fade'</code>, Pagination, Autoplay, <code>autoHeight</code></li>
+            </ul></div>
+        </div>
+    </div>
+    <div class="lib lib--flk">
+        <div class="lib__label"><span class="badge badge--flk">Flickity</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="container">
+            <div class="hero-fade" data-cards="hero" data-count="4"
+                 data-flickity-responsive='{"fade":true,"pageDots":true,"prevNextButtons":true,"autoPlay":4000,"pauseAutoPlayOnHover":true,"wrapAround":true,"adaptiveHeight":true,"cellAlign":"left"}'></div>
+        </div>
+    </div>
+    <div class="lib lib--swp">
+        <div class="lib__label"><span class="badge badge--swp">Swiper</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="container">
+            <div class="hero-fade" data-cards="hero" data-count="4"
+                 data-swiper='{"fade":true,"pageDots":true,"prevNextButtons":true,"autoplay":4000,"loop":true,"autoHeight":true}'></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ 7. PARALLAX -->
+<section class="section" id="demo-parallax">
+    <div class="container demo-head">
+        <h2>7. Parallax media <small style="font-weight:400;color:var(--vii-color-muted)">(extra: flickity-custom "Parallax Media slider")</small></h2>
+        <div class="demo-notes">
+            <div><span class="badge badge--flk">Flickity</span><ul>
+                <li><code>data-parallax-slider</code>, polls with rAF until Flickity exists, then listens to <code>scroll</code></li>
+            </ul></div>
+            <div><span class="badge badge--swp">Swiper</span><ul>
+                <li><code>{"parallax":true}</code>, same <code>--slider-scale</code> and <code>[data-parallax-slider-item]</code>; <code>setTranslate</code> + <code>setTransition</code> events (Swiper animates with CSS transitions)</li>
+            </ul></div>
+        </div>
+    </div>
+    <div class="lib lib--flk">
+        <div class="lib__label"><span class="badge badge--flk">Flickity</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="parallax-demo" data-parallax-slider data-cards="parallax"
+             data-flickity-responsive='{"wrapAround":true,"cellAlign":"center","contain":false,"pageDots":false,"prevNextButtons":true}'></div>
+    </div>
+    <div class="lib lib--swp">
+        <div class="lib__label"><span class="badge badge--swp">Swiper</span> <span class="mode" title="Arrows, drag and autoplay move one item at a time">1 item per slide</span></div>
+        <div class="parallax-demo" data-cards="parallax"
+             data-swiper='{"loop":true,"centeredSlides":true,"prevNextButtons":true,"parallax":true}'></div>
+    </div>
+</section>
+</div>
+
+<div class="tab-panel" id="pros-cons" role="tabpanel" aria-labelledby="tab-pros-cons" tabindex="-1" inert>
+<!-- ============================================================ PROS / CONS -->
+<section class="section">
+    <div class="container">
+        <h2>Strengths and weaknesses</h2>
+        <div class="cols">
+            <div class="box box--flk">
+                <h3><span class="badge badge--flk">Flickity</span> Strengths</h3>
+                <ul>
+                    <li>Batteries included: arrows, dots, <code>lazyLoad</code>, <code>adaptiveHeight</code>, <code>imagesLoaded</code>, <code>groupCells</code>, keyboard, <code>asNavFor</code> / fullscreen add-ons.</li>
+                    <li>Physics feel (<code>selectedAttraction</code> / <code>friction</code>) the team already tuned.</li>
+                    <li>Half Swiper's size even with all our extra files (22.8 vs 36.1–51.3 KB gz).</li>
+                    <li>Already in every theme: PHP helpers, CSS, options, know-how. Zero migration cost.</li>
+                </ul>
+                <h3 style="margin-top:18px"><span class="badge badge--flk">Flickity</span> Weaknesses</h3>
+                <ul>
+                    <li><b>License: GPLv3, or a paid Flickity Commercial License</b> for commercial sites.</li>
+                    <li>Unmaintained since v3.0.0 (2022). Our fixes are prototype monkey-patches (touchpad, contain drag, font swap, focus, icon arrows).</li>
+                    <li>Absolutely positioned cells: no equal heights in CSS, layout shift before init (<code>.avoid-cls-slider</code> + per-component <code>min-height</code>).</li>
+                    <li>Measures only on window resize: late fonts, DOM changes and hidden tabs need <code>resize()</code> / <code>reloadCells()</code>.</li>
+                    <li>Sets <code>aria-hidden</code> on visible, non-selected cells (<code>ariaHiddenFocus</code> workaround).</li>
+                    <li>No breakpoints: <code>flickity-responsive</code> destroys and rebuilds the slider.</li>
+                </ul>
+            </div>
+            <div class="box box--swp">
+                <h3><span class="badge badge--swp">Swiper</span> Strengths</h3>
+                <ul>
+                    <li><b>MIT license</b>, the most used slider, released often (14.5.0, Nov 2026), large docs and demo set, React / Vue / web component (<code>&lt;swiper-container&gt;</code>) versions.</li>
+                    <li><b>Batteries included, like Flickity</b>: navigation, pagination (bullets, dynamic bullets, fraction, progress bar), scrollbar, a11y (roles, labels, live region, slide to focused slide), autoplay with pause on hover and <code>stopOnLastSlide</code>, free mode, loop / rewind, <code>autoHeight</code>, fade.</li>
+                    <li>Things Flickity and Embla don't have: thumbs gallery, zoom, grid (multi-row), virtual slides, 3D / creative effects, hash navigation, CSS scroll-snap mode, container-based breakpoints.</li>
+                    <li><code>watchOverflow</code> (on by default) = Flickity's <code>is-cannot-slide</code>: arrows and dots get a lock class, drag is off.</li>
+                    <li>Flex slides: equal heights in CSS, no layout shift; breakpoints switch options, modules and even loop without a rebuild.</li>
+                    <li>Smallest custom layer of the three in responsibility: <code>swiper-custom.js</code> is mostly option mapping and glue.</li>
+                </ul>
+                <h3 style="margin-top:18px"><span class="badge badge--swp">Swiper</span> Weaknesses</h3>
+                <ul>
+                    <li><b>Size</b>: the classic bundle is 43.8 KB gz on its own, 2× the whole Flickity stack. Tree-shaking needs ES modules (a bundler, or WP 6.5+ script modules and 15 requests), and even then the core alone is 21.9 KB gz.</li>
+                    <li><b>Breakpoints are min-width only and don't cascade</b>: a breakpoint is merged into the current params, so an option set at 921px stays when you shrink to 769px unless that breakpoint sets it again. Every <code>responsive</code> array must be inverted and filled in (the custom layer does it for arrows and dots only).</li>
+                    <li><b>Loop moves the slide elements</b> in the DOM to fake the loop: <code>:first-child</code> CSS, saved node lists and the focus order change; with <code>slidesPerView: 'auto'</code> it needs enough slides or it warns and turns itself off.</li>
+                    <li>Needs <code>.swiper &gt; .swiper-wrapper &gt; .swiper-slide</code>, and its CSS gives slides <code>width:100%; height:100%</code>: we override with <code>slidesPerView: 'auto'</code> and <code>height:auto</code>.</li>
+                    <li>Keyboard module listens on the document: every slider in view moves together. The custom layer listens on the focused slider instead.</li>
+                    <li>Touchpad: without free mode the mousewheel module moves one slide per gesture, not 1:1 like the Flickity patch or Embla's WheelGestures.</li>
+                    <li>Watches only its container size (<code>resizeObserver</code>); added or removed slides need <code>observer: true</code> or <code>update()</code>.</li>
+                    <li>Many breaking majors (modules in v6, lazy removed in v9, loop rewritten in v11, icons in v12): upgrades are real work. Pin the version.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+
+<div class="tab-panel" id="mapping" role="tabpanel" aria-labelledby="tab-mapping" tabindex="-1" inert>
+<!-- ============================================================ MAPPING -->
+<section class="section">
+    <div class="container">
+        <h2>Feature mapping</h2>
+        <p class="lead"><span class="badge badge--ok">Native</span> core option or built-in module · <span class="badge badge--custom">Custom</span> in <code>swiper-custom.js</code> · <span class="badge badge--css">CSS</span> in <code>swiper-extend.css</code> or component CSS · <span class="badge badge--no">Gap</span> not covered</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Flickity (option / file)</th><th>Swiper</th><th>How</th></tr></thead>
+                <tbody>
+                <tr><td><code>cellAlign: 'left'</code> / <code>'center'</code></td><td>default (start) / <code>centeredSlides: true</code></td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>contain: true</code></td><td>default when not centered; <code>centeredSlidesBounds</code> when centered</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td>Cell widths from CSS</td><td><code>slidesPerView: 'auto'</code> (custom layer default)</td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>wrapAround</code> + flickity-responsive's "do cells overflow?" check</td><td><code>loop</code> (moves slide nodes; off with a warning when slides are too few), or <code>rewind</code></td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>freeScroll</code></td><td><code>freeMode: true</code> (module)</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td>no option: a long drag can pass several cells (this page patches it on the Flickity side, see <code>demo.js</code>)</td><td><code>dragOneSlide</code> (default <code>true</code>, off with <code>freeMode</code>): one item per drag, like the arrows</td><td><span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>groupCells</code></td><td><code>slidesPerGroup</code> / <code>slidesPerGroupAuto</code></td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>selectedAttraction</code> / <code>friction</code></td><td><code>speed</code> (ms, default 300; image slider uses 700)</td><td><span class="badge badge--ok">Native</span> feel differs</td></tr>
+                <tr><td><code>rightToLeft</code>, <code>initialIndex</code>, <code>draggable</code></td><td><code>dir="rtl"</code> on the element, <code>initialSlide</code>, <code>allowTouchMove</code></td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>autoPlay</code> + <code>pauseAutoPlayOnHover</code></td><td><code>autoplay: ms</code> + <code>pauseOnHover</code> → <code>autoplay.pauseOnMouseEnter</code>; <code>stopOnLastSlide</code> = Flickity's stop at the end</td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>flickity-fade.js</code> + <code>!important</code> opacity CSS</td><td><code>fade: true</code> → <code>effect: 'fade'</code>, cross-fade</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>adaptiveHeight</code></td><td><code>autoHeight: true</code> (core CSS animates the height)</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>prevNextButtons</code>, <code>pageDots</code></td><td>same names → Navigation / Pagination modules, our button markup and classes</td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td>flickity-responsive <code>responsive: [{breakpoint, settings}]</code> (max-width)</td><td><code>breakpoints: {921: {...}}</code> (min-width, no cascade; arrows/dots filled in by the custom layer)</td><td><span class="badge badge--ok">Native</span> inverted</td></tr>
+                <tr><td><code>data-flickity-responsive='{...}'</code> auto init</td><td><code>data-swiper='{...}'</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>[data-prev-arrow]</code> / <code>[data-next-arrow]</code> in <code>[data-flickity-wrapper]</code>, disabled at ends</td><td>same attributes in <code>[data-swiper-wrapper]</code>, given to <code>navigation.prevEl/nextEl</code></td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>[data-indicator-current]</code> / <code>[data-indicator-total]</code>, <code>indicatorZeroPad</code></td><td>same (or <code>pagination.type: 'fraction'</code>)</td><td><span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>responsiveNavigation</code> → <code>.is-cannot-slide</code>, nav hidden, drag off</td><td><code>watchOverflow</code> (default): <code>.swiper-button-lock</code>, <code>.swiper-pagination-lock</code>, <code>lock</code> event; class kept</td><td><span class="badge badge--ok">Native</span> <span class="badge badge--css">CSS</span></td></tr>
+                <tr><td><code>forceMove</code> + "Contain drag fix"</td><td>not needed: snap grid has no duplicates</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td>"Touchpad drag" v1 / v2 with Lenis lerp</td><td><code>mousewheel: {forceToAxis: true}</code> + <code>lenisStopPropagation</code> flag; 1 slide per gesture (1:1 with <code>freeMode</code>)</td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td>"Icon font arrows" (<code>PrevNextButton.createSVG</code> override)</td><td>our buttons render <code>&lt;i class="icon-arrow-*"&gt;</code>; class avoids Swiper's SVG (<code>addIcons</code>)</td><td><span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td>"Font swap fix" (<code>fonts.ready → resize()</code>)</td><td><code>resizeObserver</code> on the container (slide widths from CSS, so enough)</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>reloadCells()</code> after DOM changes</td><td><code>observer: true</code> (off by default) or <code>swiper.update()</code></td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td>"Focusable cells" / <code>ariaHiddenFocus</code></td><td>a11y <code>scrollOnFocus</code>; no <code>aria-hidden</code> on slides</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>accessibility</code> (arrow keys), cell roles</td><td>a11y module (roles, labels, live region) + arrow keys on the focused slider</td><td><span class="badge badge--ok">Native</span> <span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td>"Parallax Media slider" (<code>data-parallax-slider</code>)</td><td><code>parallax: true</code>, same <code>--slider-scale</code> and <code>[data-parallax-slider-item]</code> (Swiper's own Parallax module works differently)</td><td><span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>bg-lazyload.js</code> (SuccessSoftware)</td><td><code>bgLazyLoad: true|n</code> + <code>data-swiper-bg-lazyload</code></td><td><span class="badge badge--custom">Custom</span></td></tr>
+                <tr><td><code>lazyLoad</code> (img <code>data-flickity-lazyload</code>)</td><td><code>&lt;img loading="lazy"&gt;</code> + <code>lazyPreloadPrevNext: n</code> (Swiper removes <code>loading</code> on the next n slides so they load early)</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>.avoid-cls-slider</code> + per-component <code>min-height</code></td><td>not needed: flat slides sit in a flex row before init</td><td><span class="badge badge--css">CSS</span></td></tr>
+                <tr><td><code>EV.keepSameHeight</code> + <code>reloadCells</code> on resize (news-event)</td><td>not needed: <code>.swiper-slide {height:auto}</code> + flex stretch</td><td><span class="badge badge--css">CSS</span></td></tr>
+                <tr><td><code>preventClickAfterDrag()</code> (news-event)</td><td><code>preventClicks</code> (default)</td><td><span class="badge badge--ok">Native</span></td></tr>
+                <tr><td><code>Flickity.data(el)</code>, events <code>change</code> / <code>settle</code> / <code>scroll</code> / <code>dragStart</code></td><td><code>el.swiper</code>, <code>slideChange</code> / <code>transitionEnd</code> / <code>setTranslate</code>, <code>progress</code> / <code>touchStart</code>, <code>sliderMove</code></td><td><span class="badge badge--ok">Native</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</div>
+
+<div class="tab-panel" id="projects" role="tabpanel" aria-labelledby="tab-projects" tabindex="-1" inert>
+<!-- ============================================================ PER PROJECT -->
+<section class="section">
+    <div class="container">
+        <h2>What each project customized in <code>vendors/flickity</code></h2>
+        <p class="lead">All three run Flickity 3.0.0 + flickity-responsive 2.1.5. The differences are in the extra JS and in the extend CSS. On Swiper, the CSS side becomes variable overrides on <code>.swiper-button</code> (see the <code>.theme-success</code> / <code>.theme-amica</code> blocks in <code>demo.css</code>).</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th></th><th>SuccessSoftware</th><th>Pyrosystem</th><th>AmicaTravel</th></tr></thead>
+                <tbody>
+                <tr><th>flickity-custom.js</th><td>none</td><td>v2: touchpad drag with Lenis lerp, icon <code>&lt;i&gt;</code> arrows, contain drag fix, font swap fix, focusable cells, parallax</td><td>v1: simple touchpad drag, parallax</td></tr>
+                <tr><th>Extra JS</th><td><code>bg-lazyload.js</code>, enqueued with every slider</td><td>–</td><td>–</td></tr>
+                <tr><th>Arrows CSS</th><td>Round glass button: <code>::after</code> circle with blurred background image, icon on <code>::before</code></td><td>Square primary button, white variant (<code>.vii-bg-white</code>), <code>.flickity-button-blog-slider</code> (hover, centered on image)</td><td>Outlined circle with border variables, gray when disabled</td></tr>
+                <tr><th>Dots CSS</th><td>Outlined dots, <code>.flickity-white-dots</code> on images</td><td>Restyled with <code>.dot</code>: <b>bug</b>, Flickity 2 class, v3 renders <code>.flickity-page-dot</code></td><td>Same <code>.dot</code> bug; <code>.flickity-slider-dots</code> left-aligned</td></tr>
+                <tr><th>Layout CSS</th><td><code>.flickity-full-slider</code> (viewport visible), "hybrid" first/last padding</td><td><code>.flickity-simple-layout</code> (items per view, gap, breakpoints)</td><td>Simple layout + heading border, centered heading when it can't slide</td></tr>
+                <tr><th>Component JS</th><td>news-event: keepSameHeight, reload on resize, block click after drag. insight: JS init, loop by item count per breakpoint</td><td>none (data attribute only)</td><td>image-slider: full-height arrow zones + mouse follower</td></tr>
+                <tr><th>On Swiper</th><td>Glass button = vars + <code>border-radius</code> + <code>backdrop-filter</code>. bg-lazyload → <code>bgLazyLoad</code>. news-event JS deleted. insight: breakpoints inverted (769 / 921). <b>Loop moves the slides</b>: the "hybrid" <code>:first-child</code> padding only applies without loop, as today.</td><td>All covered; blog arrows become <code>{"921": {"prevNextButtons": true}}</code></td><td>Outline button = vars. Arrow zones unchanged: Navigation sets <code>disabled</code>, the CSS hides them.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</div>
+
+<div class="tab-panel" id="migration" role="tabpanel" aria-labelledby="tab-migration" tabindex="-1" inert>
+<section class="section">
+    <div class="container">
+        <h2>Migration guide</h2>
+        <p class="lead">Swap the vendor folder once, then move the sliders one component at a time. Both libraries can stay loaded during the move: Flickity reads <code>data-flickity-responsive</code>, Swiper reads <code>data-swiper</code>.
+            Every file below is ready to copy from <code>flickity-replace/swiper/</code>.</p>
+
+        <div class="steps">
+            <a href="#step-files">1. Vendor files</a>
+            <a href="#step-enqueue">2. Register &amp; enqueue</a>
+            <a href="#step-php">3. Shortcode PHP &amp; HTML</a>
+            <a href="#step-breakpoints">4. Breakpoints</a>
+            <a href="#step-css">5. CSS</a>
+            <a href="#step-js">6. JS</a>
+            <a href="#step-check">7. Checklist</a>
+        </div>
+
+        <!-- 1 -->
+        <h3 class="step" id="step-files"><span>1</span> Vendor files: <code>vendors/flickity/</code> → <code>vendors/swiper/</code></h3>
+        <p>Copy the folder <code>flickity-replace/swiper/</code> to <code>themes/&lt;theme&gt;/vendors/swiper/</code> and load <code>swiper.php</code> + <code>helpers.php</code> where <code>flickity.php</code> + <code>helpers.php</code> are loaded. SuccessSoftware uses the <code>ifs_</code> prefix: rename <code>vii_</code> / <code>vii-</code> in both PHP files.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Flickity file</th><th>Swiper file</th><th>Notes</th></tr></thead>
+                <tbody>
+                <tr><td><code>flickity.php</code></td><td><code>swiper.php</code></td><td>registers the handles, adds <code>vii_swiper_enqueue()</code></td></tr>
+                <tr><td><code>helpers.php</code></td><td><code>helpers.php</code></td><td>same helpers renamed + <code>vii_swiper_attr()</code>, <code>vii_swiper_open()</code> / <code>vii_swiper_close()</code></td></tr>
+                <tr><td><code>css/flickity.min.css</code></td><td><code>css/swiper.min.css</code></td><td>Swiper core CSS only; <code>swiper-bundle.min.css</code> is not needed</td></tr>
+                <tr><td><code>css/flickity-extend.css</code></td><td><code>css/swiper-extend.css</code></td><td>arrows, dots, lock, fade, simple layout; each project sets its button variables (step 5)</td></tr>
+                <tr><td><code>js/flickity.pkgd.min.js</code> + <code>js/flickity-fade.js</code></td><td><code>js/swiper-bundle.min.js</code></td><td>14.5.0, every module included</td></tr>
+                <tr><td>–</td><td><code>js/swiper-esm.js</code> + <code>esm/</code></td><td>optional ES module build with only the used modules (step 2)</td></tr>
+                <tr><td><code>js/flickity-responsive.min.js</code> + <code>js/flickity-custom.js</code></td><td><code>js/swiper-custom.js</code></td><td>data-attribute init, Flickity option names, custom arrows, counters, parallax, keys, Lenis flag</td></tr>
+                <tr><td><code>js/bg-lazyload.js</code> (SuccessSoftware)</td><td>in <code>swiper-custom.js</code></td><td><code>bgLazyLoad</code> option, attribute <code>data-swiper-bg-lazyload</code></td></tr>
+                <tr><td>WP <code>imagesloaded</code> dependency</td><td>–</td><td>not needed: ResizeObserver; with <code>autoHeight</code> use image <code>width</code>/<code>height</code> attributes</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note">Updating Swiper later: download with a version in the URL, e.g. <code>https://unpkg.com/swiper@14.5.0/swiper-bundle.min.js</code>, and read the migration notes of every major in between: Swiper breaks APIs more often than Embla.</p>
+
+        <!-- 2 -->
+        <h3 class="step" id="step-enqueue"><span>2</span> Register &amp; enqueue</h3>
+        <p><code>swiper.php</code> registers the CSS, the bundle and the custom layer. A component only calls <code>vii_swiper_enqueue()</code>: no plugin list, every module is in the bundle.</p>
+        <div class="cols">
+            <div>
+                <p><span class="badge badge--flk">Flickity</span> component enqueue</p>
+<pre><code>add_action('wp_enqueue_scripts', function(){
+    if(vii_show_blog_slider()){
+        // pkgd + fade + custom + responsive + imagesloaded
+        wp_enqueue_script('vii-flickity-extend');
+    }
+}, 12);</code></pre>
+            </div>
+            <div>
+                <p><span class="badge badge--swp">Swiper</span> component enqueue</p>
+<pre><code>add_action('wp_enqueue_scripts', function(){
+    if(vii_show_blog_slider()){
+        // swiper.min.css + swiper-extend.css
+        // + swiper-bundle.min.js + swiper-custom.js
+        vii_swiper_enqueue();
+    }
+}, 12);</code></pre>
+            </div>
+        </div>
+        <p><b>Smaller build (optional).</b> In <code>wp-config.php</code> or the theme: <code>define('VII_SWIPER_ESM', true);</code>. Then <code>vii_swiper_enqueue()</code> loads <code>js/swiper-esm.js</code> as a script module (WP 6.5+) instead of the bundle: 36.1–43.8 KB gz instead of 51.3, in 16 small files. Remove a module from <code>swiper-esm.js</code> when no slider uses it:</p>
+<pre><code>// js/swiper-esm.js
+import Swiper from '../esm/swiper.min.mjs';
+import Navigation from '../esm/modules/navigation.min.mjs';
+import Pagination from '../esm/modules/pagination.min.mjs';   // pageDots
+import A11y from '../esm/modules/a11y.min.mjs';
+import Mousewheel from '../esm/modules/mousewheel.min.mjs';   // touchpad (wheel)
+import FreeMode from '../esm/modules/free-mode.min.mjs';      // freeMode
+import Autoplay from '../esm/modules/autoplay.min.mjs';       // autoplay
+import EffectFade from '../esm/modules/effect-fade.min.mjs';  // fade
+
+Swiper.use([Navigation, Pagination, A11y, Mousewheel, FreeMode, Autoplay, EffectFade]);
+window.Swiper = Swiper; // swiper-custom.js reads it on DOMContentLoaded</code></pre>
+        <p class="note">Module scripts don't run from <code>file://</code>: this demo page uses the bundle. The ESM build was checked over <code>http://</code>: all 7 sliders of this page init from the 16 module files, without the bundle.</p>
+
+        <!-- 3 -->
+        <h3 class="step" id="step-php"><span>3</span> Shortcode PHP &amp; HTML</h3>
+        <p>Rename the options, swap the helpers, drop <code>avoid-cls-slider</code>. <code>vii_swiper_open()</code> / <code>vii_swiper_close()</code> output <code>.swiper</code> and <code>.swiper-wrapper</code>; the custom layer adds <code>.swiper-slide</code> to each child, so the post partials don't change.</p>
+        <div class="cols">
+            <div>
+                <p><span class="badge badge--flk">Flickity</span> <code>shortcodes/blog-slider.php</code></p>
+<pre><code>$flickity_options = [
+    "wrapAround"           =&gt; $is_slider_loop,
+    "autoPlay"             =&gt; $autoplay_speed,
+    "pauseAutoPlayOnHover" =&gt; $is_autoplay,
+    "prevNextButtons"      =&gt; true,
+    "contain"              =&gt; true,
+    "pageDots"             =&gt; false,
+    "ariaHiddenFocus"      =&gt; false,
+    "cellAlign"            =&gt; 'left',
+    "responsive"           =&gt; [
+        ["breakpoint" =&gt; 920, "settings" =&gt; ["prevNextButtons" =&gt; false]],
+    ],
+];
+
+$html .= vii_flickity_simple_layout_open($count, 'vii-blog-slider__inner ...');
+...
+$html .= '&lt;div class="vii-blog-slider__items flickity-button-blog-slider avoid-cls-slider"
+    data-flickity-responsive="' . ev_array_to_json($flickity_options) . '"&gt;';
+while($blog_query-&gt;have_posts()){ ... }
+$html .= '&lt;/div&gt;';</code></pre>
+            </div>
+            <div>
+                <p><span class="badge badge--swp">Swiper</span> same file</p>
+<pre><code>$swiper_options = [
+    "loop"        =&gt; $is_slider_loop,
+    "autoplay"    =&gt; $is_autoplay ? $autoplay_speed : false, // ms
+    // mobile first: no arrows by default, arrows from 921px
+    "breakpoints" =&gt; [
+        921 =&gt; ["prevNextButtons" =&gt; true],
+    ],
+];
+// contain, cellAlign left, pageDots, ariaHiddenFocus: defaults, removed
+// pauseAutoPlayOnHover: pauseOnHover, true by default
+
+$html .= vii_swiper_simple_layout_open($count, 'vii-blog-slider__inner ...');
+...
+$html .= vii_swiper_open('vii-blog-slider__items swiper-button-blog-slider', $swiper_options);
+while($blog_query-&gt;have_posts()){ ... }
+$html .= vii_swiper_close();</code></pre>
+            </div>
+        </div>
+
+        <div class="cols">
+            <div>
+                <p><span class="badge badge--flk">Flickity</span> HTML after init (Flickity builds the wrappers)</p>
+<pre><code>&lt;div class="vii-blog-slider__items flickity-enabled is-draggable"&gt;
+  &lt;div class="flickity-viewport" style="height: 442px"&gt;
+    &lt;div class="flickity-slider" style="transform: ..."&gt;
+      &lt;article style="position:absolute; left:0"&gt;...&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button class="flickity-button flickity-prev-next-button previous"&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+            <div>
+                <p><span class="badge badge--swp">Swiper</span> HTML from PHP, after init</p>
+<pre><code>&lt;div class="vii-blog-slider__items is-swiper-ready" data-swiper="{...}"&gt;
+  &lt;div class="swiper swiper-initialized swiper-horizontal"&gt;
+    &lt;div class="swiper-wrapper" style="transform: ..."&gt;
+      &lt;article class="swiper-slide swiper-slide-active" role="group"&gt;...
+    &lt;/div&gt;
+    &lt;span class="swiper-notification" aria-live="assertive"&gt;&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;button class="swiper-button swiper-prev-next-button previous"&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <p><b>Option names</b> (full list in the <a href="#mapping">Feature mapping</a> tab):</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Flickity</th><th>Swiper (<code>data-swiper</code>)</th><th>Note</th></tr></thead>
+                <tbody>
+                <tr><td><code>cellAlign: 'left'</code></td><td>remove</td><td>Swiper aligns to the start; <code>'center'</code> → <code>centeredSlides: true</code></td></tr>
+                <tr><td><code>contain: true</code></td><td>remove</td><td>default</td></tr>
+                <tr><td><code>wrapAround</code></td><td><code>loop</code></td><td>reorders the slide elements; or <code>rewind: true</code></td></tr>
+                <tr><td><code>freeScroll</code></td><td><code>freeMode: true</code></td><td></td></tr>
+                <tr><td><code>groupCells</code></td><td><code>slidesPerGroup</code></td><td><code>true</code> → <code>slidesPerGroupAuto: true</code></td></tr>
+                <tr><td><code>selectedAttraction</code> / <code>friction</code></td><td><code>speed</code></td><td>ms, default 300; 0.016 ≈ 700</td></tr>
+                <tr><td><code>autoPlay</code> + <code>pauseAutoPlayOnHover</code></td><td><code>autoplay</code> (ms, false or <code>{delay, stopOnLastSlide}</code>) + <code>pauseOnHover</code></td><td>Flickity stops at the end: <code>stopOnLastSlide: true</code></td></tr>
+                <tr><td><code>adaptiveHeight</code></td><td><code>autoHeight</code></td><td></td></tr>
+                <tr><td><code>fade</code></td><td><code>fade</code></td><td>→ <code>effect: 'fade'</code></td></tr>
+                <tr><td><code>prevNextButtons</code>, <code>pageDots</code>, <code>indicatorZeroPad</code>, <code>bgLazyLoad</code></td><td>same</td><td></td></tr>
+                <tr><td><code>responsive: [{breakpoint: 920, settings}]</code></td><td><code>breakpoints: {921: desktop settings}</code></td><td>step 4</td></tr>
+                <tr><td><code>ariaHiddenFocus</code>, <code>forceMove</code>, <code>touchpadDrag</code>, <code>responsiveNavigation</code></td><td>remove</td><td>native or always on (<code>wheel: false</code> turns the touchpad off)</td></tr>
+                <tr><td><code>rightToLeft</code>, <code>initialIndex</code>, <code>draggable</code></td><td><code>dir="rtl"</code>, <code>initialSlide</code>, <code>allowTouchMove</code></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 4 -->
+        <h3 class="step" id="step-breakpoints"><span>4</span> Breakpoints: invert and fill in</h3>
+        <p>The one real trap. Flickity's <code>responsive</code> (and Embla's media queries) say "at this width and <b>below</b>"; Swiper's keys mean "at this width and <b>above</b>", and a breakpoint is merged into the params that are active, it is not rebuilt from the base. Write the base for the smallest screen, then each step up with <b>every</b> option that differs from the base:</p>
+        <div class="cols">
+            <div>
+                <p><span class="badge badge--flk">Flickity</span> insight-slider (max-width)</p>
+<pre><code>wrapAround: count &gt; 4 &amp;&amp; isLoop,           // desktop
+responsive: [
+    {breakpoint: 920, settings: {wrapAround: count &gt; 3 &amp;&amp; isLoop}},
+    {breakpoint: 768, settings: {wrapAround: count &gt; 2 &amp;&amp; isLoop}},
+],</code></pre>
+            </div>
+            <div>
+                <p><span class="badge badge--swp">Swiper</span> same rules (min-width = Flickity value + 1)</p>
+<pre><code>loop: count &gt; 2 &amp;&amp; isLoop,                 // ≤ 768
+breakpoints: {
+    769: {loop: count &gt; 3 &amp;&amp; isLoop},       // 769 – 920
+    921: {loop: count &gt; 4 &amp;&amp; isLoop},       // ≥ 921
+},</code></pre>
+            </div>
+        </div>
+        <p class="note">Swiper matches <code>(min-width: 921px)</code> with <code>matchMedia</code>, like CSS, so <code>921</code> lines up with <code>@media (max-width:920px)</code> in the component CSS. <code>prevNextButtons</code> / <code>pageDots</code> are filled in for every breakpoint by <code>swiper-custom.js</code>; other options are not: if 921 sets <code>slidesPerGroup: 2</code>, set <code>slidesPerGroup: 1</code> in 769 too, or it stays 2 after shrinking.</p>
+
+        <!-- 5 -->
+        <h3 class="step" id="step-css"><span>5</span> CSS</h3>
+        <p><b>Project theme.</b> <code>swiper-extend.css</code> is shared and stays untouched. Move each project's look from its <code>flickity-extend.css</code> into the theme's CSS as variables on <code>.swiper-button</code>:</p>
+        <div class="cols">
+            <div>
+                <p><span class="badge badge--flk">Flickity</span> AmicaTravel <code>flickity-extend.css</code></p>
+<pre><code>.flickity-button {
+    --flkt-btn-size:4.8rem;
+    --flkt-icon-size:var(--vii-size-16);
+    --flkt-position:20px;
+    --flkt-bg:transparent;
+    --flkt-bg-hover:var(--vii-color-primary);
+    --flkt-color:var(--vii-color-primary);
+    --flkt-color-hover:var(--vii-color-white);
+    --flkt-border-color:rgba(231, 89, 36, .6);
+    --flkt-border-color-hover:var(--vii-color-primary);
+}
+.flickity-prev-next-button.previous:before {content:"\e926";}
+.flickity-prev-next-button.next:before {content:"\e927";}</code></pre>
+            </div>
+            <div>
+                <p><span class="badge badge--swp">Swiper</span> theme CSS</p>
+<pre><code>.swiper-button {
+    --swiper-btn-size:4.8rem;
+    --swiper-icon-size:var(--vii-size-16);
+    --swiper-btn-position:20px;
+    --swiper-btn-bg:transparent;
+    --swiper-btn-bg-hover:var(--vii-color-primary);
+    --swiper-btn-color:var(--vii-color-primary);
+    --swiper-btn-color-hover:var(--vii-color-white);
+    --swiper-btn-border:rgba(231, 89, 36, .6);
+    --swiper-btn-border-hover:var(--vii-color-primary);
+    /* icomoon instead of the unicode arrows */
+    --swiper-icon-font:var(--vii-font-icomoon);
+    --swiper-icon-prev:"\e926";
+    --swiper-icon-next:"\e927";
+}
+.swiper-prev-next-button {border-radius:50%;}</code></pre>
+            </div>
+        </div>
+        <div class="cols">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Flickity class</th><th>Swiper class</th></tr></thead>
+                    <tbody>
+                    <tr><td><code>.flickity-enabled</code></td><td><code>.is-swiper-ready</code> (element), <code>.swiper-initialized</code> (container)</td></tr>
+                    <tr><td><code>.flickity-viewport</code></td><td><code>.swiper</code></td></tr>
+                    <tr><td><code>.flickity-slider</code></td><td><code>.swiper-wrapper</code></td></tr>
+                    <tr><td><code>.flickity-cell.is-selected</code></td><td><code>.swiper-slide-active</code> (+ <code>.swiper-slide-visible</code>)</td></tr>
+                    <tr><td><code>.flickity-button</code>, <code>.flickity-prev-next-button</code></td><td><code>.swiper-button</code>, <code>.swiper-prev-next-button</code></td></tr>
+                    <tr><td><code>.flickity-button-relative</code></td><td><code>.swiper-button-relative</code></td></tr>
+                    <tr><td><code>.flickity-button-visible-hover</code></td><td><code>.swiper-button-visible-hover</code></td></tr>
+                    <tr><td><code>.flickity-page-dots</code>, <code>.flickity-page-dot</code></td><td><code>.swiper-dots</code>, <code>.swiper-dot</code> (<code>.is-selected</code>)</td></tr>
+                    <tr><td><code>.flickity-simple-layout</code>, <code>__heading</code></td><td><code>.swiper-simple-layout</code>, <code>__heading</code></td></tr>
+                    <tr><td><code>.is-pointer-down</code></td><td><code>.swiper-grab-cursor</code> + <code>:active</code></td></tr>
+                    <tr><td><code>.is-cannot-slide</code>, <code>.is-fade</code></td><td>same (+ <code>.swiper-button-lock</code>)</td></tr>
+                    <tr><td><code>.flickity-full-slider</code>, <code>.flickity-button-blog-slider</code>, <code>.flickity-white-dots</code></td><td>project CSS: rename to <code>.swiper-*</code> (see <code>demo.css</code>)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Flickity variable</th><th>Swiper variable</th></tr></thead>
+                    <tbody>
+                    <tr><td><code>--flkt-btn-size</code></td><td><code>--swiper-btn-size</code></td></tr>
+                    <tr><td><code>--flkt-icon-size</code></td><td><code>--swiper-icon-size</code></td></tr>
+                    <tr><td><code>--flkt-position</code></td><td><code>--swiper-btn-position</code></td></tr>
+                    <tr><td><code>--flkt-opacity</code></td><td><code>--swiper-btn-opacity</code></td></tr>
+                    <tr><td><code>--flkt-bg</code>, <code>--flkt-bg-hover</code></td><td><code>--swiper-btn-bg</code>, <code>--swiper-btn-bg-hover</code></td></tr>
+                    <tr><td><code>--flkt-color</code>, <code>--flkt-color-hover</code></td><td><code>--swiper-btn-color</code>, <code>--swiper-btn-color-hover</code></td></tr>
+                    <tr><td><code>--flkt-border-color(-hover)</code></td><td><code>--swiper-btn-border(-hover)</code></td></tr>
+                    <tr><td>icon font + <code>content</code> override</td><td><code>--swiper-icon-font</code>, <code>--swiper-icon-prev</code>, <code>--swiper-icon-next</code></td></tr>
+                    <tr><td><code>--flickity-items-per-view</code>, <code>-wrapper-w</code>, <code>-item-gap</code>, <code>-item-w</code></td><td><code>--swiper-items-per-view</code>, <code>-wrapper-w</code>, <code>-item-gap</code>, <code>-item-w</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p><b>Component CSS.</b> Keep it, rename the variables and vendor classes above, then delete what only existed for Flickity:</p>
+        <ul>
+            <li>the <code>min-height: calc(...)</code> "avoid CLS" rules and <code>.avoid-cls-slider</code></li>
+            <li>equal-height helpers: <code>swiper-extend.css</code> sets <code>.swiper-slide {height:auto}</code>, give the card <code>height:100%</code></li>
+            <li><code>.flickity-viewport {transition:height}</code>: Swiper's core CSS animates <code>autoHeight</code></li>
+            <li>with <code>loop</code>: rules on <code>:first-child</code> / <code>:nth-child</code> of the slides (Swiper reorders them)</li>
+        </ul>
+
+        <!-- 6 -->
+        <h3 class="step" id="step-js"><span>6</span> JS</h3>
+        <p>Data-attribute sliders need no JS. Component JS that talks to Flickity changes like this:</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Flickity</th><th>Swiper</th></tr></thead>
+                <tbody>
+                <tr><td><code>new FlickityResponsive(el, options)</code></td><td><code>SwiperResponsive(el, options)</code> (returns the Swiper instance)</td></tr>
+                <tr><td><code>Flickity.data(el)</code></td><td><code>el.swiper</code></td></tr>
+                <tr><td><code>flkty.next()</code> / <code>previous()</code> / <code>select(i)</code></td><td><code>swiper.slideNext()</code> / <code>slidePrev()</code> / <code>slideTo(i)</code> (<code>slideToLoop(i)</code> with loop)</td></tr>
+                <tr><td><code>flkty.selectedIndex</code>, <code>flkty.slides.length</code></td><td><code>swiper.realIndex</code> (or <code>snapIndex</code>), <code>swiper.snapGrid.length</code></td></tr>
+                <tr><td><code>flkty.cells.map(c =&gt; c.element)</code></td><td><code>swiper.slides</code> (DOM order changes with loop)</td></tr>
+                <tr><td><code>flkty.on('change' | 'settle' | 'scroll')</code></td><td><code>swiper.on('slideChange' | 'transitionEnd' | 'setTranslate')</code></td></tr>
+                <tr><td><code>flkty.on('dragStart' | 'dragEnd')</code></td><td><code>swiper.on('touchStart' | 'touchEnd')</code></td></tr>
+                <tr><td><code>flkty.resize()</code>, <code>flkty.reloadCells()</code></td><td>usually nothing (ResizeObserver); <code>swiper.update()</code> after DOM changes</td></tr>
+                <tr><td><code>flkty.destroy()</code></td><td><code>swiper.destroy()</code></td></tr>
+                <tr><td>Slider in a tab / accordion / popup: <code>resize()</code> when it opens</td><td>nothing: ResizeObserver sees the container get its size</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="cols">
+            <div>
+                <p><span class="badge badge--flk">Flickity</span> <code>insight-slider.js</code></p>
+<pre><code>const slider = new FlickityResponsive(sliderEl, {
+    contain: true,
+    pageDots: false,
+    prevNextButtons: false,
+    groupCells: 1,
+    cellAlign: "left",
+    wrapAround: items.length &gt; 4 &amp;&amp; isLoop,
+    autoPlay: speed,
+    pauseAutoPlayOnHover: true,
+    responsive: [
+        {breakpoint: 920, settings: {wrapAround: items.length &gt; 3 &amp;&amp; isLoop}},
+        {breakpoint: 768, settings: {wrapAround: items.length &gt; 2 &amp;&amp; isLoop}},
+    ],
+});
+slider.resize();</code></pre>
+            </div>
+            <div>
+                <p><span class="badge badge--swp">Swiper</span> same file</p>
+<pre><code>SwiperResponsive(sliderEl, {
+    loop: items.length &gt; 2 &amp;&amp; isLoop,
+    autoplay: speed &amp;&amp; {delay: speed, stopOnLastSlide: true},
+    breakpoints: {
+        769: {loop: items.length &gt; 3 &amp;&amp; isLoop},
+        921: {loop: items.length &gt; 4 &amp;&amp; isLoop},
+    },
+});
+// no resize() call needed
+// pageDots/prevNextButtons are off by default</code></pre>
+            </div>
+        </div>
+        <p><code>news-event-slider.js</code> (equal heights, reload on resize, block click after drag) can be <b>deleted</b>: CSS stretch and <code>preventClicks</code> do all three.</p>
+
+        <!-- 7 -->
+        <h3 class="step" id="step-check"><span>7</span> Checklist per component</h3>
+        <ol class="checklist">
+            <li>PHP: options renamed, <code>responsive</code> inverted into min-width <code>breakpoints</code> and filled in, <code>data-flickity-responsive</code> → <code>vii_swiper_open()</code> / <code>vii_swiper_attr()</code>, <code>vii_flickity_*</code> helpers → <code>vii_swiper_*</code>, <code>avoid-cls-slider</code> removed.</li>
+            <li>Enqueue: <code>vii-flickity-extend</code> → <code>vii_swiper_enqueue()</code>.</li>
+            <li>CSS: vendor classes and <code>--flkt-*</code> / <code>--flickity-*</code> variables renamed, CLS <code>min-height</code> rules deleted, no slide <code>:first-child</code> rules with loop.</li>
+            <li>JS: API renamed, or the file deleted.</li>
+            <li>Test at 1440, 1180/1181, 920/921, 768/769, 480 and 375 px, also <b>shrinking</b> from wide to narrow (non-cascading breakpoints show up only that way).</li>
+            <li>Test mouse drag, touch swipe, touchpad swipe (on a page with Lenis), Tab through the links, autoplay pause on hover.</li>
+            <li>When no component enqueues <code>vii-flickity-extend</code> any more, remove <code>vendors/flickity/</code>.</li>
+        </ol>
+    </div>
+</section>
+</div>
+</main>
+
+<script src="demo.js"></script>
+
+<!-- Flickity, same order as vii-flickity-extend's dependencies -->
+<script>document.body.offsetHeight; performance.mark('flk-start');</script>
+<script src="old-flickity/js/flickity.pkgd.min.js"></script>
+<script src="old-flickity/js/flickity-fade.js"></script>
+<script src="old-flickity/js/flickity-custom.js"></script>
+<script src="old-flickity/js/flickity-responsive.min.js"></script>
+<script>performance.mark('flk-end');</script>
+
+<!-- Swiper: bundle (every module), then the custom layer (auto-init) -->
+<script>document.body.offsetHeight; performance.mark('swp-start');</script>
+<script src="swiper/js/swiper-bundle.min.js"></script>
+<script src="swiper/js/swiper-custom.js"></script>
+<!-- swiper-custom.js inits on DOMContentLoaded: this listener is added after its own, so it runs after the init -->
+<script>document.addEventListener('DOMContentLoaded', () => performance.mark('swp-end'));</script>
+</body>
+</html>

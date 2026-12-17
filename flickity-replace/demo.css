@@ -1,0 +1,468 @@
+/****************************
+ * Theme variables (stand-ins for each project's variables.css)
+ * SuccessSoftware uses --ifs-*, Pyrosystem and AmicaTravel use --vii-*
+****************************/
+:root {
+    --vw:100vw; /* set to the real width (no scrollbar) by demo.js */
+    --vii-gap-side:max(20px, calc((var(--vw) - 1240px) / 2));
+    --vii-container:calc(var(--vw) - 2 * var(--vii-gap-side));
+    --vii-gap-container:24px;
+
+    --vii-color-primary:#e75924;
+    --vii-color-on-primary:#fff;
+    --vii-color-secondary:#0f766e;
+    --vii-color-white:#fff;
+    --vii-color-black:#111;
+    --vii-color-neutral-50:#f5f5f4;
+    --vii-color-gray-3:#e5e5e5;
+    --vii-color-gray-4:#767676;
+    --vii-color-text:#1f2328;
+    --vii-color-muted:#5f6670;
+
+    --vii-spacing-4:4px; --vii-spacing-8:8px; --vii-spacing-12:12px; --vii-spacing-16:16px; --vii-spacing-20:20px;
+    --vii-spacing-24:24px; --vii-spacing-32:32px; --vii-spacing-48:48px; --vii-spacing-64:64px;
+    --vii-font-icomoon:system-ui, sans-serif; /* no icomoon here: arrows use unicode, see "icon shim" */
+
+    --ifs-gap-side:var(--vii-gap-side);
+    --ifs-container:var(--vii-container);
+    --ifs-gap-container:var(--vii-gap-container);
+    --ifs-spacing-24:24px; --ifs-spacing-32:32px; --ifs-spacing-48:48px;
+    --ifs-color-white:#fff;
+    --ifs-color-green:#4ade80;
+    --ifs-color-green-1:#16a34a;
+    --ifs-color-green-3:rgba(22, 101, 52, .55);
+    --ifs-color-dark-green:#14532d;
+
+    --flk:#7c3aed; /* Flickity label */
+    --emb:#0e7490; /* Embla label */
+    --swp:#be185d; /* Swiper label */
+    --cmp:var(--emb); /* library compared with Flickity on this page */
+}
+.vs-swiper {--cmp:var(--swp);}
+@media (max-width:768px) {
+    :root {--vii-gap-container:16px;}
+}
+
+/****************************
+ * Page
+****************************/
+*, *:before, *:after {box-sizing:border-box;}
+html {scroll-behavior:smooth;}
+body {margin:0; font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--vii-color-text); background:#fff; overflow-x:clip;}
+img {max-width:100%; display:block;}
+a {color:var(--vii-color-primary);}
+h1, h2, h3 {line-height:1.25; margin:0 0 .5em;}
+p {margin:0 0 1em;}
+code {font:13px/1.4 ui-monospace, Consolas, monospace; background:#f3f4f6; padding:1px 5px; border-radius:4px;}
+pre {font:13px/1.55 ui-monospace, Consolas, monospace; background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow:auto; margin:0;}
+pre code {background:none; padding:0; color:inherit;}
+
+.container {width:var(--vii-container); margin-left:auto; margin-right:auto;}
+.page-head {background:#0f172a; color:#fff; padding:56px 0 40px;}
+.page-head p {color:#cbd5e1; max-width:860px;}
+.page-head a {color:#fdba74;}
+.page-head code {background:#ffffff1f; color:#e2e8f0;}
+/* page switcher (top of the header) */
+.page-switch {display:flex; flex-wrap:wrap; gap:6px; margin-bottom:24px;}
+.page-switch a {padding:6px 13px; border:1px solid rgba(255, 255, 255, .14); border-radius:99px; font-size:13px; font-weight:600; line-height:1.3; color:#cbd5e1; text-decoration:none; transition:color .2s, background-color .2s, border-color .2s;}
+.page-switch a:hover {color:#fff; border-color:rgba(255, 255, 255, .4);}
+.page-switch a[aria-current="page"] {background:#fff; border-color:#fff; color:#0f172a;}
+
+/* tabs: segmented control, the white pill slides to the selected tab (same behavior as the home page tabs) */
+.page-tabs {position:sticky; top:0; z-index:50; padding:10px 0; background:rgba(255, 255, 255, .86); backdrop-filter:saturate(1.6) blur(12px); -webkit-backdrop-filter:saturate(1.6) blur(12px); border-bottom:1px solid rgba(15, 23, 42, .07); box-shadow:0 8px 24px -18px rgba(15, 23, 42, .35);}
+.page-tabs__list {position:relative; isolation:isolate; display:flex; gap:2px; width:max-content; max-width:100%; padding:4px; overflow-x:auto; scrollbar-width:none; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:12px;}
+.page-tabs__list::-webkit-scrollbar {display:none;}
+.page-tab {position:relative; z-index:1; flex:0 0 auto; padding:8px 15px; border:0; border-radius:9px; background:none; font-family:inherit; font-size:14px; font-weight:600; line-height:1.2; color:#64748b; white-space:nowrap; cursor:pointer; transition:color .25s, background-color .25s;}
+.page-tab:hover {color:var(--vii-color-text);}
+.page-tab:not([aria-selected="true"]):hover {background:rgba(255, 255, 255, .55);}
+.page-tab[aria-selected="true"] {color:#0f172a;}
+.page-tab:focus-visible {outline:2px solid var(--cmp); outline-offset:-2px;}
+.page-tabs__bar {position:absolute; z-index:0; top:4px; bottom:4px; left:0; width:var(--bar-w, 0); transform:translateX(var(--bar-x, 0)); border-radius:9px; background:#fff; box-shadow:0 1px 2px rgba(15, 23, 42, .08), 0 4px 12px -4px rgba(15, 23, 42, .14);}
+/* accent line inside the pill: Flickity → compared library */
+.page-tabs__bar:after {content:""; position:absolute; left:14px; right:14px; bottom:3px; height:2px; border-radius:2px; background:linear-gradient(90deg, var(--flk), var(--cmp));}
+.page-tabs__list.is-ready .page-tabs__bar {transition:transform .4s cubic-bezier(.22, 1, .36, 1), width .4s cubic-bezier(.22, 1, .36, 1);}
+/* the tab row scrolls sideways (phones): fade the right edge so it reads as scrollable */
+.page-tabs__list.is-overflow {-webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent);}
+.page-tabs__list.is-overflow.is-end {-webkit-mask-image:none; mask-image:none;}
+@media (max-width:600px) {
+    .page-tabs {padding:8px 0;}
+    .page-tab {padding:8px 12px; font-size:13px;}
+}
+
+/* hidden panels keep their layout (no display:none) so both sliders measure correctly before the tab is opened */
+.tab-panels {position:relative;}
+.tab-panel {outline:none;}
+.tab-panel:not(.is-active) {position:absolute; top:0; left:0; right:0; height:0; overflow:hidden; visibility:hidden;}
+.tab-panel.is-active {animation:panel-in .35s cubic-bezier(.22, 1, .36, 1);}
+@keyframes panel-in {from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:none;}}
+
+/* in-panel quick links */
+.chips, .steps {display:flex; flex-wrap:wrap; gap:8px;}
+.chips {padding-top:28px;}
+.chips a, .steps a {padding:6px 12px; border:1px solid #e5e7eb; border-radius:99px; font-size:13px; color:var(--vii-color-text); text-decoration:none; transition:border-color .2s, color .2s;}
+.chips a:hover, .steps a:hover {border-color:var(--vii-color-primary); color:var(--vii-color-primary);}
+.steps {margin:20px 0 8px;}
+
+/* migration steps */
+.step {margin:48px 0 12px; padding-top:24px; border-top:1px solid #eef0f2; font-size:22px;}
+.step code, .note code {overflow-wrap:anywhere;}
+.step span {display:inline-grid; place-items:center; vertical-align:middle; width:34px; height:34px; margin:-4px 10px 0 0; border-radius:50%; background:linear-gradient(135deg, var(--flk), var(--cmp)); color:#fff; font-size:16px;}
+.note {font-size:14px; color:var(--vii-color-muted); background:#f8fafc; border-left:3px solid var(--cmp); padding:10px 14px; border-radius:0 8px 8px 0;}
+table.compact {width:auto; margin:16px 0;}
+.checklist li {margin-bottom:8px;}
+.cols pre {margin-bottom:16px;}
+.verdict--top {margin-top:0;}
+
+@media (prefers-reduced-motion:reduce) {
+    .tab-panel.is-active {animation:none;}
+    .page-tabs__list.is-ready .page-tabs__bar, .page-tab, .page-switch a {transition:none;}
+    html {scroll-behavior:auto;}
+}
+
+.section {padding:56px 0;}
+.section + .section {border-top:1px solid #eef0f2;}
+[id] {scroll-margin-top:76px;} /* anchor jumps land below the sticky tabs */
+.section > .container > h2 {font-size:30px;}
+.lead {color:var(--vii-color-muted); max-width:880px;}
+
+.badge {display:inline-block; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#fff; padding:3px 10px; border-radius:99px;}
+.badge--flk {background:var(--flk);}
+.badge--emb {background:var(--emb);}
+.badge--swp {background:var(--swp);}
+.badge--ok {background:#15803d;}
+.badge--plugin {background:#2563eb;}
+.badge--custom {background:#b45309;}
+.badge--css {background:#64748b;}
+.badge--no {background:#b91c1c;}
+
+.table-wrap {overflow-x:auto; margin:16px 0;}
+table {border-collapse:collapse; width:100%; font-size:14px;}
+th, td {text-align:left; vertical-align:top; padding:9px 12px; border-bottom:1px solid #e5e7eb;}
+th {background:#f8fafc; font-weight:600; white-space:nowrap;}
+td.num, th.num {text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+tr.total td {font-weight:700; background:#f8fafc;}
+/* 3-way matrix */
+.matrix td.good {background:#f0fdf4;}
+.matrix td.bad {background:#fef2f2;}
+.matrix th:first-child {width:170px;}
+/* phones: scroll the table sideways instead of crushing its columns */
+@media (max-width:600px) {
+    .table-wrap table {min-width:460px;}
+    table {font-size:13px;}
+    th, td {padding:7px 8px;}
+}
+
+.bars {display:grid; gap:10px; margin:20px 0;}
+.bar {display:grid; grid-template-columns:220px 1fr 110px; gap:12px; align-items:center; font-size:14px;}
+.bar__track {display:flex; height:22px; background:#f1f5f9; border-radius:6px; overflow:hidden;}
+.bar__fill {display:block; height:100%; border-radius:6px;}
+.bar__fill--flk {background:var(--flk);}
+.bar__fill--emb {background:var(--emb);}
+.bar__fill--swp {background:var(--swp);}
+.bar__val {text-align:right; font-variant-numeric:tabular-nums;}
+@media (max-width:640px) {.bar {grid-template-columns:1fr 90px;} .bar__track {grid-column:1 / -1; grid-row:2;}}
+
+.cols {display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+.cols > * {min-width:0;} /* let <pre> and tables scroll inside the column instead of widening it */
+@media (max-width:860px) {.cols {grid-template-columns:1fr;}}
+.box {border:1px solid #e5e7eb; border-radius:12px; padding:20px 22px;}
+.box h3 {display:flex; gap:10px; align-items:center;}
+.box ul {margin:0; padding-left:20px;}
+.box li {margin-bottom:6px;}
+.box--flk {border-top:4px solid var(--flk);}
+.box--emb {border-top:4px solid var(--emb);}
+.box--swp {border-top:4px solid var(--swp);}
+.verdict {background:#ecfeff; border:1px solid #a5f3fc; border-radius:12px; padding:20px 24px; margin-top:24px;}
+.verdict h3 {margin-top:0;}
+.warn {background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:16px 20px;}
+
+/* demo blocks */
+.demo-head {margin-bottom:28px;}
+.demo-head .src {font-size:13px; color:var(--vii-color-muted);}
+.demo-notes {display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:14px; margin-top:16px;}
+.demo-notes ul {margin:6px 0 0; padding-left:18px;}
+.demo-notes code, td code {overflow-wrap:anywhere;}
+@media (max-width:860px) {.demo-notes {grid-template-columns:1fr;}}
+.lib {position:relative; padding:44px 0 36px; background:#fff;}
+.lib + .lib {border-top:2px dashed #e5e7eb;}
+.lib__label {position:absolute; top:12px; left:var(--vii-gap-side); z-index:5; display:flex; gap:10px; align-items:center; font-size:13px; color:var(--vii-color-muted);}
+.lib--flk {box-shadow:inset 4px 0 0 var(--flk);}
+.lib--emb {box-shadow:inset 4px 0 0 var(--emb);}
+.lib--swp {box-shadow:inset 4px 0 0 var(--swp);}
+.lib--gray {background:var(--vii-color-neutral-50);}
+.perf {font-size:13px; color:var(--vii-color-muted);}
+
+/****************************
+ * Atomic utilities used by the theme markup
+****************************/
+.d-flex {display:flex;}
+.fw-wrap {flex-wrap:wrap;}
+.ps-relative {position:relative;}
+.ps-absolute {position:absolute;}
+.overflow-hidden {overflow:hidden;}
+.fl-center {display:flex; align-items:center; justify-content:center;}
+.fl-center-v {display:flex; align-items:center;}
+.jc-space-between {justify-content:space-between;}
+.jc-end {justify-content:flex-end;}
+.ai-end {align-items:flex-end;}
+.t0 {top:0;} .b0 {bottom:0;} .l0 {left:0;} .r0 {right:0;}
+.h100 {height:100%;}
+.z3 {z-index:3;}
+.ar-1 {aspect-ratio:1;}
+.bar-circle {border-radius:50%;}
+.mb24 {margin-bottom:24px;} .mb32 {margin-bottom:32px;} .mt24 {margin-top:24px;}
+.visually-hidden {position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0, 0, 0, 0); white-space:nowrap; border:0;}
+.btn {display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border:1px solid var(--vii-color-primary); color:var(--vii-color-primary); text-decoration:none; font-weight:600; font-size:14px;}
+.btn:hover {background:var(--vii-color-primary); color:#fff;}
+@media (max-width:920px) {.hidden-tablet-v {display:none !important;}}
+
+/****************************
+ * Icon shim (themes use icomoon \e926 / \e927)
+****************************/
+.icon-arrow-left:before {content:"\2190";}
+.icon-arrow-right:before {content:"\2192";}
+.flickity-prev-next-button.previous:not(:has(i)):before {content:"\2190";}
+.flickity-prev-next-button.next:not(:has(i)):before {content:"\2192";}
+.flickity-prev-next-button i, .flickity-prev-next-button:before {font-size:14px; line-height:1;}
+
+/****************************
+ * Cards (stand-ins for each project's partial template)
+****************************/
+.card {display:flex; flex-direction:column; height:100%; color:inherit; text-decoration:none; background:#fff;}
+.card__img {display:block; overflow:hidden; background:#e5e7eb;}
+.card__img img {width:100%; height:100%; object-fit:cover; transition:transform .6s;}
+.card:hover .card__img img {transform:scale(1.05);}
+.card__tag {font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--vii-color-primary);}
+.card__title {font-size:19px; margin:8px 0;}
+.card__text {font-size:14px; color:var(--vii-color-muted); margin:0;}
+.card__more {margin-top:auto; padding-top:12px; font-size:14px; font-weight:600; color:var(--vii-color-primary);}
+
+/****************************
+ * Per-project arrow themes (only CSS variables change, same idea for both libs)
+****************************/
+/* SuccessSoftware: round glass button */
+.theme-success .flickity-button {--flkt-btn-size:44px; --flkt-bg:var(--ifs-color-green-3); --flkt-bg-hover:var(--ifs-color-green-1); --flkt-color:#fff; --flkt-color-hover:#fff;}
+.theme-success .embla-button {--embla-btn-size:44px; --embla-btn-bg:var(--ifs-color-green-3); --embla-btn-bg-hover:var(--ifs-color-green-1); --embla-btn-color:#fff; --embla-btn-color-hover:#fff; --embla-btn-border:var(--ifs-color-green);}
+.theme-success .flickity-prev-next-button {border:2px solid var(--ifs-color-green);}
+.theme-success .swiper-button {--swiper-btn-size:44px; --swiper-btn-bg:var(--ifs-color-green-3); --swiper-btn-bg-hover:var(--ifs-color-green-1); --swiper-btn-color:#fff; --swiper-btn-color-hover:#fff; --swiper-btn-border:var(--ifs-color-green);}
+.theme-success :is(.flickity-prev-next-button, .embla-prev-next-button, .swiper-prev-next-button) {border-radius:50%; backdrop-filter:blur(28px);}
+.theme-success :is(.flickity-button-relative, .embla-button-relative, .swiper-button-relative) {gap:4px;}
+
+/* AmicaTravel: outlined circle */
+.theme-amica .flickity-button {--flkt-bg:transparent; --flkt-bg-hover:var(--vii-color-primary); --flkt-color:var(--vii-color-primary); --flkt-color-hover:#fff;}
+.theme-amica .flickity-prev-next-button {border:1px solid rgba(231, 89, 36, .6); border-radius:50%;}
+.theme-amica .flickity-button:disabled {--flkt-color:var(--vii-color-gray-4); --flkt-opacity:1; border-color:rgba(118, 118, 118, .4);}
+.theme-amica .embla-button {--embla-btn-bg:transparent; --embla-btn-bg-hover:var(--vii-color-primary); --embla-btn-color:var(--vii-color-primary); --embla-btn-color-hover:#fff; --embla-btn-border:rgba(231, 89, 36, .6); --embla-btn-border-hover:var(--vii-color-primary);}
+.theme-amica .embla-prev-next-button {border-radius:50%;}
+.theme-amica .embla-prev-next-button:disabled {--embla-btn-color:var(--vii-color-gray-4); --embla-btn-opacity:1; --embla-btn-border:rgba(118, 118, 118, .4);}
+.theme-amica .swiper-button {--swiper-btn-bg:transparent; --swiper-btn-bg-hover:var(--vii-color-primary); --swiper-btn-color:var(--vii-color-primary); --swiper-btn-color-hover:#fff; --swiper-btn-border:rgba(231, 89, 36, .6); --swiper-btn-border-hover:var(--vii-color-primary);}
+.theme-amica .swiper-prev-next-button {border-radius:50%;}
+.theme-amica .swiper-prev-next-button:disabled {--swiper-btn-color:var(--vii-color-gray-4); --swiper-btn-opacity:1; --swiper-btn-border:rgba(118, 118, 118, .4);}
+.theme-amica :is(.flickity-button-relative, .embla-button-relative, .swiper-button-relative) {gap:var(--vii-spacing-4);}
+.theme-amica :is(.flickity-simple-layout__heading, .embla-simple-layout__heading, .swiper-simple-layout__heading) {border-bottom:1px solid var(--vii-color-gray-3); margin-bottom:48px; padding-bottom:32px;}
+.theme-amica .flickity-simple-layout:has(.is-cannot-slide) .flickity-simple-layout__heading:not(:has(.wpb_text_column)),
+.theme-amica .embla-simple-layout:has(.is-cannot-slide) .embla-simple-layout__heading:not(:has(.wpb_text_column)),
+.theme-amica .swiper-simple-layout:has(.is-cannot-slide) .swiper-simple-layout__heading:not(:has(.wpb_text_column)) {margin-bottom:0; padding-bottom:0; border-bottom:none;}
+
+/* SuccessSoftware vendor extra */
+.flickity-full-slider .flickity-viewport,
+.embla-full-slider .embla__viewport,
+.swiper-full-slider .swiper {overflow:visible;}
+
+
+/*****************************************************************
+ * 1. News Event slider (SuccessSoftware) — component CSS as in the theme
+******************************************************************/
+.ifs-news-event-slider {
+    --header-w:33.4%;
+    --header-p:0 24px 0 0;
+    padding-left:var(--ifs-gap-side); padding-right:var(--ifs-gap-side);
+    gap:24px;
+}
+.ifs-news-event-slider__header {width:var(--header-w); padding:var(--header-p);}
+.ifs-news-event-slider__header-description {max-width:413px; color:var(--vii-color-muted);}
+.ifs-news-event-slider__items {
+    flex:1; min-width:0;
+    padding-right:var(--ifs-gap-side); margin-right:calc(-1 * var(--ifs-gap-side));
+}
+.ifs-news-event-item {width:clamp(270px, 24vw, 360px); margin-right:24px; padding:2px;}
+.ifs-news-event-item__inner {border:1px solid #e5e7eb; padding:20px; gap:4px;}
+.ifs-news-event-item__inner .card__img {aspect-ratio:16 / 10; margin:12px 0 8px;}
+@media only screen and (max-width:1024px) {
+    .ifs-news-event-item {margin-right:var(--ifs-gap-container);}
+}
+@media only screen and (max-width:768px) {
+    .ifs-news-event-slider {--header-w:100%; --header-p:0;}
+    .ifs-news-event-slider__header-description {max-width:unset;}
+    .ifs-news-event-slider__items {margin-left:calc(-1 * var(--ifs-gap-side)); padding-left:var(--ifs-gap-side);}
+}
+
+
+/*****************************************************************
+ * 2. Blog slider (Pyrosystem)
+******************************************************************/
+.vii-blog-slider {container-type:inline-size;}
+.vii-blog-slider__inner {
+    --bs-heading-max-w:clamp(420px, 34.583vw, 530px);
+    --bs-items-w:100%;
+    --flickity-wrapper-w:100cqi; --embla-wrapper-w:100cqi; --swiper-wrapper-w:100cqi;
+    --flickity-item-gap:var(--vii-spacing-16); --embla-item-gap:var(--vii-spacing-16); --swiper-item-gap:var(--vii-spacing-16);
+}
+.vii-blog-slider__inner.has-content {
+    --flickity-items-per-view:2; --embla-items-per-view:2; --swiper-items-per-view:2;
+    --bs-items-w:calc(100% - var(--bs-heading-max-w));
+}
+.vii-blog-slider__heading {width:var(--bs-heading-max-w); padding-right:var(--vii-gap-container);}
+.vii-blog-slider__heading-inner {max-width:clamp(320px, 25.278vw, 400px);}
+.vii-blog-slider__heading-inner p {color:var(--vii-color-muted);}
+.vii-blog-slider__items-wrap {width:var(--bs-items-w);}
+.vii-blog-slider .vii-blog-item {padding-top:2px; padding-bottom:2px;}
+.vii-blog-item .card__img {aspect-ratio:415 / 310; margin-bottom:var(--vii-spacing-16);}
+
+/* arrows centered on the image, shown on hover: Flickity's version lives in flickity-extend.css (.flickity-button-blog-slider) */
+.embla-button-blog-slider .embla-prev-next-button {
+    --embla-btn-position:calc(var(--vii-gap-side) - var(--embla-btn-size) / 2);
+    top:calc((var(--embla-item-w) - var(--embla-item-gap)) * (310 / 415) * .5);
+    opacity:0; visibility:hidden;
+}
+.embla-button-blog-slider:hover .embla-prev-next-button:disabled {opacity:.5; visibility:visible;}
+.embla-button-blog-slider:hover .embla-prev-next-button:not(:disabled) {opacity:1; visibility:visible;}
+@media only screen and (max-width:1180px) {
+    .embla-button-blog-slider .embla-prev-next-button:disabled {opacity:.5; visibility:visible;}
+    .embla-button-blog-slider .embla-prev-next-button:not(:disabled) {opacity:1; visibility:visible;}
+}
+.swiper-button-blog-slider .swiper-prev-next-button {
+    --swiper-btn-position:calc(var(--vii-gap-side) - var(--swiper-btn-size) / 2);
+    top:calc((var(--swiper-item-w) - var(--swiper-item-gap)) * (310 / 415) * .5);
+    opacity:0; visibility:hidden;
+}
+.swiper-button-blog-slider:hover .swiper-prev-next-button:disabled {opacity:.5; visibility:visible;}
+.swiper-button-blog-slider:hover .swiper-prev-next-button:not(:disabled) {opacity:1; visibility:visible;}
+@media only screen and (max-width:1180px) {
+    .swiper-button-blog-slider .swiper-prev-next-button:disabled {opacity:.5; visibility:visible;}
+    .swiper-button-blog-slider .swiper-prev-next-button:not(:disabled) {opacity:1; visibility:visible;}
+}
+@media only screen and (min-width:921px) {
+    .vii-blog-slider__inner.has-content {--flickity-wrapper-w:calc(100cqi - var(--bs-heading-max-w)); --embla-wrapper-w:calc(100cqi - var(--bs-heading-max-w)); --swiper-wrapper-w:calc(100cqi - var(--bs-heading-max-w));}
+    .vii-blog-slider__inner.has-content .vii-blog-slider__items {padding:0 calc(var(--vii-spacing-16) / 2); margin:0 calc(-1 * var(--vii-spacing-16));}
+    .vii-blog-slider__inner.has-content .flickity-prev-next-button {--flkt-position:calc(16px - var(--flkt-btn-size) / 2);}
+    .vii-blog-slider__inner.has-content .embla-prev-next-button {--embla-btn-position:calc(16px - var(--embla-btn-size) / 2);}
+    .vii-blog-slider__inner.has-content .swiper-prev-next-button {--swiper-btn-position:calc(16px - var(--swiper-btn-size) / 2);}
+}
+@media only screen and (max-width:920px) {
+    .vii-blog-slider__heading {padding-right:0;}
+    .vii-blog-slider__heading-inner {max-width:unset;}
+    .vii-blog-slider__inner {--bs-heading-max-w:100%; gap:var(--vii-spacing-24);}
+    .vii-blog-slider__items-wrap {width:100%; overflow:visible;}
+    .vii-blog-slider__items {overflow:hidden;}
+}
+
+
+/*****************************************************************
+ * 3. Insight slider (SuccessSoftware)
+******************************************************************/
+.ifs-insight-slider {--slider-gap:16px; --slider-w:29vw;}
+.ifs-heading-slider {gap:16px;}
+.plus-divider {border:0; border-top:1px solid #d1d5db; margin:0 0 var(--ifs-spacing-48);}
+.ifs-insight-item {width:calc(var(--slider-gap) + var(--slider-w)); padding-left:var(--slider-gap);}
+.ifs-insight-slider:not(.slider-loop) .ifs-insight-item:first-child {
+    width:calc(var(--slider-w) + var(--ifs-gap-side));
+    padding-left:var(--ifs-gap-side);
+}
+.ifs-insight-slider:not(.slider-loop) .ifs-insight-item:last-child:not(:first-child) {
+    width:calc(var(--slider-w) + var(--slider-gap) + var(--ifs-gap-side));
+    padding-right:var(--ifs-gap-side);
+}
+.ifs-insight-item .card__img {aspect-ratio:676 / 455; margin-bottom:var(--ifs-spacing-24);}
+@media only screen and (min-width:1560px) {.ifs-insight-slider {--slider-w:27.5vw;}}
+@media only screen and (max-width:920px) {.ifs-insight-slider {--slider-w:42.5vw;}}
+@media only screen and (max-width:768px) {.ifs-insight-slider {--slider-w:60vw;}}
+@media only screen and (max-width:480px) {.ifs-insight-slider {--slider-w:calc(var(--ifs-container) - var(--ifs-gap-container));}}
+
+
+/*****************************************************************
+ * 4. Experience slider (AmicaTravel)
+******************************************************************/
+.vii-experience-slider {--flickity-item-gap:var(--vii-spacing-64); --embla-item-gap:var(--vii-spacing-64); --swiper-item-gap:var(--vii-spacing-64);}
+.vii-experience-item .card__img {aspect-ratio:1; margin-bottom:var(--vii-spacing-20);}
+.vii-experience-item .card__title {margin:0 0 var(--vii-spacing-8);}
+@media only screen and (max-width:1024px) {
+    .vii-experience-slider {--flickity-item-gap:var(--vii-spacing-32); --embla-item-gap:var(--vii-spacing-32); --swiper-item-gap:var(--vii-spacing-32);}
+}
+@media only screen and (max-width:920px) {
+    .vii-experience-slider {--flickity-item-gap:var(--vii-gap-container); --embla-item-gap:var(--vii-gap-container); --swiper-item-gap:var(--vii-gap-container);}
+}
+
+
+/*****************************************************************
+ * 5. Image slider (AmicaTravel), rem converted to px
+******************************************************************/
+.vii-image-slider {--is-gap:36px; --is-height:clamp(320px, 36vw, 600px);}
+.vii-image-slider__items {min-height:var(--is-height);}
+.vii-image-slider__image {
+    --is-width:calc(var(--is-height) * var(--is-ratio));
+    width:calc(var(--is-width) + var(--is-gap)); height:var(--is-height);
+    padding-left:var(--is-gap);
+}
+.vii-image-slider__image-bg {display:block; height:100%; aspect-ratio:var(--is-ratio);}
+.vii-image-slider__image-bg img {width:100%; height:100%; object-fit:cover;}
+.vii-image-slider__image.horizontal-rect {--is-ratio:775/516;}
+.vii-image-slider__image.vertical-rect {--is-ratio:344/516;}
+/* start the slider at the container edge so every selected slide lands there (not only the first one);
+   the viewport shows past its edge and the outer .vii-image-slider (overflow-hidden) clips. Same rule for the 3 libs */
+.vii-image-slider:not(.slider-loop) .vii-image-slider__items {
+    margin-left:calc(var(--vii-gap-side) - var(--is-gap));
+}
+.vii-image-slider:not(.slider-loop) :is(.flickity-viewport, .embla__viewport, .swiper) {
+    overflow:visible;
+}
+/* last image stops at the container's right edge (contain) */
+.vii-image-slider:not(.slider-loop) .vii-image-slider__image:last-child {
+    width:calc(var(--is-width) + var(--is-gap) + var(--vii-gap-side));
+    padding-right:var(--vii-gap-side);
+}
+.vii-image-slider__arrow {width:22.5vw; opacity:0; background:rgba(0, 0, 0, 0); border:0; padding:0; cursor:none; z-index:4;}
+.vii-image-slider__arrow-button {width:48px; border:1px solid rgba(219, 219, 219, .6); font-size:21px; background:#fff; color:var(--vii-color-black); transition:background-color .25s, border-color .25s, color .25s;}
+@media (hover:hover) {
+    .vii-image-slider__arrow[disabled] {opacity:0; pointer-events:none;}
+    .vii-image-slider__arrow:hover {opacity:1;}
+    .vii-image-slider__arrow:hover .vii-image-slider__arrow-button {background-color:var(--vii-color-primary); border-color:var(--vii-color-primary); color:var(--vii-color-white);}
+    .vii-image-slider__image a {transition-duration:.6s;}
+    .vii-image-slider__image a:hover {transform:scale(1.05);}
+}
+@media only screen and (max-width:1180px) {
+    .vii-image-slider {--is-gap:var(--vii-gap-container);}
+    .vii-image-slider__arrow {display:none;}
+}
+@media only screen and (max-width:768px) {
+    .vii-image-slider {--is-height:clamp(100px, 52.5vw, 600px);}
+}
+
+
+/*****************************************************************
+ * 6. Fade hero + dots + autoplay + adaptive height (extra)
+******************************************************************/
+.hero-fade {max-width:1000px; margin:0 auto;}
+.hero-slide {width:100%; display:grid; grid-template-columns:1.1fr 1fr; background:#0f172a; color:#fff;}
+/* image fills the row, the text sets the height: slides differ in height for adaptive height */
+.hero-slide__media {position:relative; min-height:200px;}
+.hero-slide__media img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+.hero-slide__body {padding:32px 36px;}
+.hero-slide__body p {color:#cbd5e1;}
+@media (max-width:768px) {.hero-slide {grid-template-columns:1fr;}}
+
+
+/*****************************************************************
+ * 7. Parallax media (extra, flickity-custom "Parallax Media slider")
+******************************************************************/
+.parallax-demo {--slider-scale:1.3;}
+.parallax-slide {width:64%; height:clamp(220px, 32vw, 420px); padding:0 10px;}
+.parallax-slide__media {height:100%; overflow:hidden;}
+.parallax-slide__media img {width:100%; height:100%; object-fit:cover; will-change:transform;}
+@media (max-width:768px) {.parallax-slide {width:84%;}}
+
+
+/* slide mode tags: "1 item per slide" / "Free scroll" */
+.mode {display:inline-block; padding:2px 9px; border:1px solid #cbd5e1; border-radius:99px; background:#fff; font-size:12px; font-weight:600; line-height:1.4; color:#475569; white-space:nowrap;}
+.mode--free {border-color:#fcd34d; background:#fffbeb; color:#92400e;}
+.mode-legend {margin-top:14px; font-size:14px; color:var(--vii-color-muted);}

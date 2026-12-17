@@ -1,0 +1,212 @@
+/****************************
+ * Flickity fade
+ * Use CSS important to override Flickity's JS transition
+****************************/
+.flickity-enabled.is-fade .flickity-slider > * {
+    pointer-events:none; z-index:0;
+    opacity:0 !important;
+    transition:opacity .45s ease;
+}
+.flickity-enabled.is-fade .flickity-slider > .is-selected {
+    pointer-events:auto; z-index:1;
+    opacity:1 !important;
+}
+
+
+/****************************
+ * Flickity arrows
+****************************/
+.flickity-button {
+    --flkt-btn-size:48px;
+    --flkt-icon-size:10px;
+    --flkt-position:30px;
+    --flkt-opacity:1;
+    --flkt-bg:var(--vii-color-primary);
+    --flkt-bg-hover:var(--vii-color-white);
+    --flkt-color:var(--vii-color-on-primary);
+    --flkt-color-hover:var(--vii-color-primary);
+}
+/* button white */
+.vii-bg-white .flickity-button {
+    --flkt-bg:var(--vii-color-neutral-50);
+    --flkt-bg-hover:var(--vii-color-primary);
+    --flkt-color:var(--vii-color-black);
+    --flkt-color-hover:var(--vii-color-neutral-50);
+}
+
+/* button > freeze (no navigation) */
+.flickity-button-freeze {display:none;}
+
+/* button */
+.flickity-button:disabled,
+.flickity-button:disabled:hover,
+.flickity-prev-next-button,
+.flickity-prev-next-button:focus {
+    width:var(--flkt-btn-size); height:var(--flkt-btn-size);
+    background:var(--flkt-bg); color:var(--flkt-color); border-radius:0;
+    opacity:var(--flkt-opacity); box-shadow:none; display:flex; align-items:center; justify-content:center;
+}
+
+/* button > position */
+.flickity-prev-next-button.previous {left:var(--flkt-position);}
+.flickity-prev-next-button.next {right:var(--flkt-position);}
+.flickity-rtl .flickity-prev-next-button.previous {right:var(--flkt-position);}
+.flickity-rtl .flickity-prev-next-button.next {left:var(--flkt-position);}
+
+/* button > icon */
+.flickity-prev-next-button svg {display:none;}
+.flickity-prev-next-button i,
+.flickity-prev-next-button:not(:has(i)):before {
+    font-family:var(--vii-font-icomoon); font-size:var(--flkt-icon-size);
+    position:relative; color:inherit;
+}
+.flickity-prev-next-button.previous i {left:-.1em;}
+.flickity-prev-next-button.next i {left:.1em;}
+
+/* custom arrows from vii_flickity_arrows_html() have no <i> */
+.flickity-prev-next-button.previous:not(:has(i)):before {content:"\e926"; left:-.1em;}
+.flickity-prev-next-button.next:not(:has(i)):before {content:"\e927"; left:.1em;}
+
+/* button > hover */
+.flickity-prev-next-button:hover {background:var(--flkt-bg-hover); color:var(--flkt-color-hover);}
+
+/* button > disabled */
+.flickity-button:disabled {pointer-events:auto; --flkt-opacity:0.5;}
+
+/* button > responsive */
+@media only screen and (max-width:1280px) {
+    .flickity-button {
+        --flkt-btn-size:40px;
+        --flkt-position:10px;
+    }
+}
+@media only screen and (max-width:768px) {
+    .flickity-button {
+        --flkt-btn-size:36px;
+        --flkt-icon-size:8px;
+    }
+}
+
+/****************************
+ * Position relative button
+****************************/
+.flickity-button-relative {display:flex; gap:var(--vii-spacing-12);}
+.flickity-button-relative .flickity-button {position:relative;}
+.flickity-button-relative .flickity-prev-next-button {transform:none; top:auto;}
+.flickity-button-relative .flickity-prev-next-button.previous {left:auto;}
+.flickity-button-relative .flickity-prev-next-button.next {right:auto;}
+
+
+/****************************
+ * Position relative button
+****************************/
+.flickity-button-blog-slider .flickity-prev-next-button {
+    --flkt-position:calc(var(--vii-gap-side) - var(--flkt-btn-size) / 2 + var(--flickity-item-gap) / 2 - (var(--flickity-item-gap) / 2));
+
+    top:calc((var(--flickity-item-w) - var(--flickity-item-gap)) * (310 / 415) * .5);
+    opacity:0; visibility:hidden;
+}
+.flickity-button-blog-slider:hover .flickity-prev-next-button:disabled {opacity:.5; visibility:visible;}
+.flickity-button-blog-slider:hover .flickity-prev-next-button:not(:disabled) {opacity:1; visibility:visible;}
+
+
+/****************************
+ * Position relative button responsive
+****************************/
+@media only screen and (max-width:1180px) {
+    .flickity-button-blog-slider .flickity-prev-next-button:disabled {opacity:.5; visibility:visible;}
+    .flickity-button-blog-slider .flickity-prev-next-button:not(:disabled) {opacity:1; visibility:visible;}
+}
+
+
+/****************************
+ * Button visible on hover (this class should be added to the div.flickity-enabled)
+****************************/
+.vc_desktop .flickity-button-visible-hover:not(:hover) .flickity-button {--flkt-opacity:0; visibility:hidden;}
+.vc_desktop .flickity-button-visible-hover:not(:hover) .flickity-prev-next-button.previous {margin-left:20px;}
+.vc_desktop .flickity-button-visible-hover:not(:hover) .flickity-prev-next-button.next {margin-right:20px;}
+
+/****************************
+ * Adaptive height transition
+****************************/
+.flickity-viewport {transition:height .3s ease;}
+
+/****************************
+ * Flickity Dots
+****************************/
+body .flickity-page-dots {position:relative; margin:0; bottom:auto; padding-top:var(--vii-spacing-32);}
+body .flickity-page-dots li {padding:0;}
+body .flickity-page-dots .dot {opacity:1; margin:0 4px; background:rgba(17, 16, 16, .11);}
+body .flickity-page-dots .dot:hover {background:rgba(17, 16, 16, .3);}
+body .flickity-page-dots .dot.is-selected {background:var(--vii-color-primary);}
+
+/****************************
+ * Flickity > Avoid layout shift
+****************************/
+.avoid-cls-slider:not(.flickity-enabled) > *:not(:first-child) {
+    position:absolute; top:0; left:0;
+    opacity:0; visibility:hidden;
+}
+
+
+/****************************
+ * Flickity Simple Layout
+****************************/
+.flickity-simple-layout {
+    --flickity-items-per-view:3;
+    --flickity-wrapper-w:var(--vii-container);
+    --flickity-item-gap:var(--vii-gap-container);
+    --flickity-item-w:calc((var(--flickity-wrapper-w) + var(--flickity-item-gap)) / var(--flickity-items-per-view));
+}
+
+/* slider */
+.flickity-simple-layout [data-flickity-responsive] {
+    margin-left:calc(-1 * var(--vii-gap-side));margin-right:calc(-1 * var(--vii-gap-side));
+    padding-left:calc(var(--vii-gap-side) - (var(--flickity-item-gap) / 2));
+    padding-right:calc(var(--vii-gap-side) - (var(--flickity-item-gap) / 2));
+}
+.flickity-simple-layout [data-flickity-responsive]:not(.flickity-enabled) > *,
+.flickity-simple-layout [data-flickity-responsive].flickity-enabled .flickity-slider > * {
+    width:var(--flickity-item-w);
+    padding-left:calc(var(--flickity-item-gap) / 2);padding-right:calc(var(--flickity-item-gap) / 2);
+}
+
+/* heading */
+.flickity-simple-layout__heading {gap:10px var(--vii-gap-container);}
+
+/* heading no title */
+.flickity-simple-layout:has(.is-cannot-slide) .flickity-simple-layout__heading:not(:has(.wpb_text_column)) {margin-bottom:0;}
+
+
+/****************************
+ * Flickity Simple Layout Responsive
+****************************/
+@media (max-width:920px) {
+    .flickity-simple-layout {--flickity-item-w:40vw;}
+    .flickity-simple-layout,
+    .flickity-simple-layout .flickity-viewport {overflow:visible;}
+
+    /* heading no title */
+    .flickity-simple-layout__heading:not(:has(.wpb_text_column)) {margin-bottom:0;}
+
+    /* navigation */
+    .flickity-simple-layout .flickity-button-relative {display:none;}
+}
+@media (max-width:920px) and (min-width:769px) {
+    /* default show 3 items, has 2 or 1 items */
+    .flickity-simple-layout:is(.has-2-items, .has-single-item) {
+        --flickity-item-w:calc((var(--flickity-wrapper-w) + var(--flickity-item-gap)) / 2);
+    }
+}
+@media only screen and (max-width:768px) {
+    .flickity-simple-layout {
+        --flickity-item-w:64vw;
+        --flickity-item-gap:var(--vii-gap-container);
+    }
+}
+@media only screen and (max-width:480px) {
+    .flickity-simple-layout {--flickity-item-w:90vw;}
+    .flickity-simple-layout.has-single-item {
+        --flickity-item-w:calc(var(--flickity-wrapper-w) + var(--flickity-item-gap));
+    }
+}

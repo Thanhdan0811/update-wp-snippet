@@ -1,0 +1,146 @@
+/****************************
+ * Embla base
+ * What flickity.min.css gives Flickity; Embla ships no CSS
+****************************/
+[data-embla] {position:relative;}
+.embla__viewport {overflow:hidden;}
+.embla__container {display:flex; touch-action:pan-y pinch-zoom;}
+.embla__container > * {flex:0 0 auto; min-width:0;}
+.embla__viewport.is-draggable {cursor:grab;}
+.embla__viewport.is-dragging {cursor:grabbing;}
+
+/* before init the flat slides already sit in a row: no layout shift, so no .avoid-cls-slider hack */
+[data-embla]:not(:has(> .embla__viewport)) {display:flex; overflow:hidden;}
+[data-embla]:not(:has(> .embla__viewport)) > * {flex:0 0 auto; min-width:0;}
+
+
+/****************************
+ * Fade
+ * The Fade plugin sets opacity itself: no !important override like flickity-fade needs
+****************************/
+.is-fade .embla__container > * {flex-basis:100%;}
+
+
+/****************************
+ * Arrows
+****************************/
+.embla-button {
+    --embla-btn-size:48px;
+    --embla-icon-size:14px;
+    --embla-btn-position:30px;
+    --embla-btn-opacity:1;
+    --embla-btn-bg:var(--vii-color-primary);
+    --embla-btn-bg-hover:var(--vii-color-white);
+    --embla-btn-color:var(--vii-color-on-primary);
+    --embla-btn-color-hover:var(--vii-color-primary);
+    --embla-btn-border:transparent;
+    --embla-btn-border-hover:var(--embla-btn-border);
+}
+/* button white */
+.vii-bg-white .embla-button {
+    --embla-btn-bg:var(--vii-color-neutral-50);
+    --embla-btn-bg-hover:var(--vii-color-primary);
+    --embla-btn-color:var(--vii-color-black);
+    --embla-btn-color-hover:var(--vii-color-neutral-50);
+}
+
+.embla-prev-next-button {
+    position:absolute; top:50%; z-index:3; transform:translateY(-50%);
+    width:var(--embla-btn-size); height:var(--embla-btn-size); padding:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--embla-btn-bg); color:var(--embla-btn-color);
+    border:1px solid var(--embla-btn-border); border-radius:0;
+    opacity:var(--embla-btn-opacity); cursor:pointer;
+    transition:background-color .25s, color .25s, border-color .25s, opacity .25s, visibility .25s, margin .25s;
+}
+.embla-prev-next-button i {font-size:var(--embla-icon-size); line-height:1; position:relative;}
+.embla-prev-next-button.previous {left:var(--embla-btn-position);}
+.embla-prev-next-button.next {right:var(--embla-btn-position);}
+.embla-prev-next-button.previous i {left:-.1em;}
+.embla-prev-next-button.next i {left:.1em;}
+
+/* custom arrows (vii_embla_arrows_html) have no <i>: icon from variables
+   theme with icomoon: --embla-icon-font:var(--vii-font-icomoon); --embla-icon-prev:"\e926"; --embla-icon-next:"\e927"; */
+.embla-prev-next-button:not(:has(i)):before {font-family:var(--embla-icon-font, inherit); font-size:var(--embla-icon-size); line-height:1; position:relative;}
+.embla-prev-next-button.previous:not(:has(i)):before {content:var(--embla-icon-prev, "\2190"); left:-.1em;}
+.embla-prev-next-button.next:not(:has(i)):before {content:var(--embla-icon-next, "\2192"); left:.1em;}
+
+.embla-prev-next-button:hover {background:var(--embla-btn-bg-hover); color:var(--embla-btn-color-hover); border-color:var(--embla-btn-border-hover);}
+.embla-prev-next-button:disabled {--embla-btn-opacity:.5; cursor:default;}
+.embla-prev-next-button:disabled:hover {background:var(--embla-btn-bg); color:var(--embla-btn-color); border-color:var(--embla-btn-border);}
+
+@media only screen and (max-width:1280px) {
+    .embla-button {--embla-btn-size:40px; --embla-btn-position:10px;}
+}
+@media only screen and (max-width:768px) {
+    .embla-button {--embla-btn-size:36px; --embla-icon-size:12px;}
+}
+
+/* position relative */
+.embla-button-relative {display:flex; gap:var(--vii-spacing-12);}
+.embla-button-relative .embla-prev-next-button {position:relative; top:auto; left:auto; right:auto; transform:none;}
+
+/* visible on hover (add to the [data-embla] element) */
+@media (hover:hover) {
+    .embla-button-visible-hover:not(:hover) .embla-prev-next-button {--embla-btn-opacity:0; visibility:hidden;}
+    .embla-button-visible-hover:not(:hover) .embla-prev-next-button.previous {margin-left:20px;}
+    .embla-button-visible-hover:not(:hover) .embla-prev-next-button.next {margin-right:20px;}
+}
+
+
+/****************************
+ * Dots
+****************************/
+.embla-dots {display:flex; justify-content:center; gap:8px; padding-top:var(--vii-spacing-32);}
+.embla-dot {width:10px; height:10px; padding:0; border:0; border-radius:50%; background:rgba(17, 16, 16, .11); cursor:pointer;}
+.embla-dot:hover {background:rgba(17, 16, 16, .3);}
+.embla-dot.is-selected {background:var(--vii-color-primary);}
+
+
+/****************************
+ * Auto height transition
+****************************/
+.is-auto-height .embla__container {align-items:flex-start; transition:height .3s ease;}
+
+
+/****************************
+ * Simple layout (flickity-simple-layout)
+****************************/
+.embla-simple-layout {
+    --embla-items-per-view:3;
+    --embla-wrapper-w:var(--vii-container);
+    --embla-item-gap:var(--vii-gap-container);
+    --embla-item-w:calc((var(--embla-wrapper-w) + var(--embla-item-gap)) / var(--embla-items-per-view));
+}
+.embla-simple-layout [data-embla] {
+    margin-left:calc(-1 * var(--vii-gap-side)); margin-right:calc(-1 * var(--vii-gap-side));
+    padding-left:calc(var(--vii-gap-side) - var(--embla-item-gap) / 2);
+    padding-right:calc(var(--vii-gap-side) - var(--embla-item-gap) / 2);
+}
+.embla-simple-layout [data-embla]:not(:has(> .embla__viewport)) > *,
+.embla-simple-layout .embla__container > * {
+    width:var(--embla-item-w);
+    padding-left:calc(var(--embla-item-gap) / 2); padding-right:calc(var(--embla-item-gap) / 2);
+}
+.embla-simple-layout__heading {gap:10px var(--vii-gap-container);}
+.embla-simple-layout:has(.is-cannot-slide) .embla-simple-layout__heading:not(:has(.wpb_text_column)) {margin-bottom:0;}
+
+@media (max-width:920px) {
+    .embla-simple-layout {--embla-item-w:40vw;}
+    .embla-simple-layout,
+    .embla-simple-layout .embla__viewport {overflow:visible;}
+    .embla-simple-layout__heading:not(:has(.wpb_text_column)) {margin-bottom:0;}
+    .embla-simple-layout .embla-button-relative {display:none;}
+}
+@media (max-width:920px) and (min-width:769px) {
+    .embla-simple-layout:is(.has-2-items, .has-single-item) {
+        --embla-item-w:calc((var(--embla-wrapper-w) + var(--embla-item-gap)) / 2);
+    }
+}
+@media only screen and (max-width:768px) {
+    .embla-simple-layout {--embla-item-w:64vw;}
+}
+@media only screen and (max-width:480px) {
+    .embla-simple-layout {--embla-item-w:90vw;}
+    .embla-simple-layout.has-single-item {--embla-item-w:calc(var(--embla-wrapper-w) + var(--embla-item-gap));}
+}

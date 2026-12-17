@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library tests — Scroll trigger, Lenis, carousels</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<div class="home">
+    <h1>Library tests</h1>
+    <p class="home__intro">Side-by-side tests for the libraries used in the themes. Pick a test below.</p>
+
+    <div class="home__tabs-wrap">
+        <div class="home__tabs" role="tablist" aria-label="Tests">
+            <button class="home__tab" role="tab" id="tab-scroll" aria-controls="scroll" aria-selected="true">Scroll trigger</button>
+            <button class="home__tab" role="tab" id="tab-lenis" aria-controls="lenis" aria-selected="false" tabindex="-1">Lenis</button>
+            <button class="home__tab" role="tab" id="tab-carousel" aria-controls="carousel" aria-selected="false" tabindex="-1">Carousels</button>
+            <span class="home__tab-bar" aria-hidden="true"></span>
+        </div>
+    </div>
+
+    <!-- ============ Scroll trigger -->
+    <section class="home__panel" id="scroll" role="tabpanel" aria-labelledby="tab-scroll" tabindex="0">
+        <h2>ScrollSnooper (old) vs Easy Scroll Trigger (new)</h2>
+        <p>Two identical pages, each one loading a different library. Each page shows which library it uses in the top ribbon, the watermark and the panel.</p>
+        <p class="home__pick">Pick a page to open:</p>
+        <div class="home__choices">
+            <a class="old" href="old.html">
+                <span class="home__tag">Test page</span>
+                OLD page<small>Scroll Snooper v2.1.0 · old-lib/scroll-snooper.min.js</small>
+                <span class="home__cta">Open the OLD page <i aria-hidden="true">→</i></span>
+            </a>
+            <a class="new" href="new.html">
+                <span class="home__tag">Test page</span>
+                NEW page<small>Easy Scroll Trigger v1.0.0 · new-lib/easy-scroll-trigger.js</small>
+                <span class="home__cta">Open the NEW page <i aria-hidden="true">→</i></span>
+            </a>
+        </div>
+        <h2>What each page stresses</h2>
+        <ul>
+            <li>10 sections, each with one scroll-driven scene (transform + blur): zoom + blur, full-width scroll frames running right to left, rack-focus depth layers, word reveal (160 instances), 3D flip tiles, clip-path circle reveal, 80 converging tiles, backdrop-blur glass lenses, scroll-position reader with velocity blur, stacking cards</li>
+            <li>600 cards × 2–3 instances each: parallax + blur with <code>visibility</code>, a % reveal band, px coordinates, <code>progressOutOfView</code> on every 10th, markers on 2</li>
+            <li>Sticky section bars, <code>isGetTheMostVisible</code> over the 10 sections and over all cards</li>
+            <li>During the benchmark: 150 create/destroy per second, a layout shift every 300ms with no scroll, and sync helpers (<code>isInViewport</code>, <code>visibility</code>, <code>getTheMostVisible</code>) on 300 cards every 100ms</li>
+            <li>Heavy paint: shadows, conic gradients, blend modes, backdrop blur</li>
+            <li>Very heavy images: every card and scene image is a ≤1.5 MB, 1920×1280 PNG (typical WordPress upload size) (eager, <code>decoding="sync"</code>)</li>
+        </ul>
+        <h2>Heavy images</h2>
+        <p>Generate them once (no dependencies): <code>node scripts/generate-images.js [count=12] [width=1920] [height=1280] [maxMB=1.5]</code> → <code>images/heavy-XX.png</code>.
+            More variety: <code>node scripts/generate-images.js 24</code>, then open with <code>?imgs=24</code>. Use <code>?img=0</code> to turn images off.</p>
+        <h2>How to measure</h2>
+        <ol>
+            <li>Serve the folder over http, e.g. <code>npx serve .</code> (results are kept in localStorage per origin).</li>
+            <li>Open one page, click <b>Run benchmark</b>, and leave the tab alone while it auto-scrolls down and back up.</li>
+            <li>Open the other page and run it. The panel shows the verdict, 4 key metrics as bars, a behavior check and the raw numbers.</li>
+            <li>Each lib loads in a fresh tab. For a fair comparison, close DevTools and run both on the same window size.</li>
+        </ol>
+        <p>URL params: <code>?n=1200</code> cards · <code>&amp;d=30</code> benchmark seconds · <code>&amp;auto=1</code> run benchmark on load · <code>&amp;img=0</code> no images · <code>&amp;imgs=24</code> image count · <code>&amp;fx=0</code> no scenes (cards only).
+            The sticky header's Old/New links keep these params.<br>
+            Example: <a href="old.html?n=1200&amp;d=30">old.html?n=1200&amp;d=30</a> · <a href="new.html?n=1200&amp;d=30">new.html?n=1200&amp;d=30</a></p>
+        <h2>Reading the result</h2>
+        <p>The key number is <b>lib overhead per frame</b>: JS the library itself runs (its rAF work minus page callbacks, plus its scroll listeners, plus IntersectionObserver callbacks). Layout the library forces counts as its own. FPS alone hides the difference: it is capped by the monitor and dominated by paint (images, blur).</p>
+        <p>To isolate the library, run with <code>?img=0&amp;fx=0&amp;n=2000</code>: little paint, lots of instances. To see what users feel, keep everything on and look at <b>dropped frames</b>.</p>
+    </section>
+
+    <!-- ============ Lenis -->
+    <section class="home__panel" id="lenis" role="tabpanel" aria-labelledby="tab-lenis" tabindex="0" hidden>
+        <h2>Lenis test (macOS / Safari / mobile)</h2>
+        <p><code>lenis-test.html</code> compares 3 Lenis builds with either scroll lib. Switch build with the buttons in its sticky header (or <code>?v=</code>). Differences, known bugs and limits: <a href="LENIS-VERSIONS.md">LENIS-VERSIONS.md</a>.</p>
+        <div class="home__choices home__choices--lenis">
+            <a class="lenis-old" href="lenis-test.html?v=old">
+                <span class="home__tag">Lenis 1.3.1</span>
+                OLD build<small><code>lenis/</code> · current build: leaks globals, rAF always on</small>
+                <span class="home__cta">Open <i aria-hidden="true">→</i></span>
+            </a>
+            <a class="lenis-new" href="lenis-test.html?v=new">
+                <span class="home__tag">Lenis 1.3.30</span>
+                NEWEST<small><code>lenis-newest-version/</code> · skipped on Mac, iOS, Android (native scroll)</small>
+                <span class="home__cta">Open <i aria-hidden="true">→</i></span>
+            </a>
+            <a class="lenis-mac" href="lenis-test.html?v=mac">
+                <span class="home__tag">Lenis 1.3.30</span>
+                NEWEST MAC<small><code>lenis-newest-mac/</code> · on every device, lerp 0.12 on Mac, native wheel below 45Hz</small>
+                <span class="home__cta">Open <i aria-hidden="true">→</i></span>
+            </a>
+        </div>
+        <p>Open each on a Mac in Safari <b>and</b> Chrome, with trackpad and mouse, and on a phone. Add <code>&amp;lib=old</code> for ScrollSnooper, <code>&amp;lenis=0</code> for native scroll as a baseline.</p>
+    </section>
+
+    <!-- ============ Carousels -->
+    <section class="home__panel" id="carousel" role="tabpanel" aria-labelledby="tab-carousel" tabindex="0" hidden>
+        <h2>Replacing Flickity: Embla or Swiper?</h2>
+        <p>One page per candidate, same structure: size, strengths and weaknesses, a mapping of every Flickity option and custom file, a migration guide, and 5 sliders from real projects rebuilt on both libraries (Flickity on top).</p>
+        <div class="home__choices home__choices--carousel">
+            <a class="carousel" href="flickity-replace/index.html">
+                <span class="home__tag">Comparison page</span>
+                Flickity vs Embla 8.6.0<small>Headless, smallest: 16.7–19.8 KB gz with our custom layer</small>
+                <span class="home__cta">Open <i aria-hidden="true">→</i></span>
+            </a>
+            <a class="carousel carousel--swiper" href="flickity-replace/swiper.html">
+                <span class="home__tag">Comparison page</span>
+                Flickity vs Swiper 14.5.0<small>Batteries included, heaviest: 36.1–51.3 KB gz</small>
+                <span class="home__cta">Open <i aria-hidden="true">→</i></span>
+            </a>
+        </div>
+        <h2>What to try on each pair</h2>
+        <ul>
+            <li>Mouse drag, touch swipe, touchpad two-finger swipe (or <b>Shift</b> + wheel)</li>
+            <li>Tab through the links: the slider should scroll to the focused card</li>
+            <li>Resize across 1180 / 920 / 768 / 480 px: arrows, items per view and bleed layout change at each step</li>
+        </ul>
+    </section>
+</div>
+
+<script>
+// Tabs: hash keeps the tab on reload / back, arrow keys move between tabs
+(function(){
+    const tabs = [...document.querySelectorAll('.home__tab')];
+    const list = document.querySelector('.home__tabs');
+    const wrap = document.querySelector('.home__tabs-wrap'); // the sticky element
+
+    const moveBar = tab => {
+        list.style.setProperty('--bar-x', tab.offsetLeft + 'px');
+        list.style.setProperty('--bar-w', tab.offsetWidth + 'px');
+    };
+
+    function select(tab, {focus = false, updateHash = true} = {}){
+        tabs.forEach(t => {
+            const on = t === tab;
+            t.setAttribute('aria-selected', on);
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+        moveBar(tab);
+        if(focus) tab.focus();
+        if(updateHash) history.replaceState(null, '', '#' + tab.getAttribute('aria-controls'));
+
+        // scrolled past the tabs: bring the new panel's start back under them
+        // measured from the panel: the sticky tab row reports where it is stuck, not where it sits;
+        // offsetTop because the panel's fade-in transform would skew getBoundingClientRect()
+        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+        const top = panel.offsetTop - wrap.offsetHeight;
+        if(scrollY > top) scrollTo({top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    }
+
+    tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', e => {
+            const next = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1}[e.key];
+            if(next === undefined) return;
+            e.preventDefault();
+            select(tabs[(next + tabs.length) % tabs.length], {focus: true});
+        });
+    });
+
+    const fromHash = () => tabs.find(t => '#' + t.getAttribute('aria-controls') === location.hash) || tabs[0];
+    select(fromHash(), {updateHash: false});
+    addEventListener('hashchange', () => select(fromHash(), {updateHash: false}));
+    addEventListener('resize', () => moveBar(tabs.find(t => t.tabIndex === 0)));
+    document.fonts?.ready.then(() => moveBar(tabs.find(t => t.tabIndex === 0)));
+
+    // first position without the slide-in transition
+    requestAnimationFrame(() => list.classList.add('is-ready'));
+})();
+</script>
+</body>
+</html>
